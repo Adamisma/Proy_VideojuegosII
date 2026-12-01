@@ -45,7 +45,7 @@ color = Color(1, 0.88, 0.22, 0.85)
 position = Vector2(-1.0000005, -6.0000005)
 scale = Vector2(0.89288896, 0.8308389)
 sprite_frames = ExtResource("2_frames")
-animation = &"idle"
+animation = &"attack"
 autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1381535601]

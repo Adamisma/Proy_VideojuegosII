@@ -230,55 +230,88 @@ horizontal_alignment = 1
 
 [node name="PlayersRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
 [node name="P1Card" type="PanelContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="VBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card"]
+[node name="HBox" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card"]
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="P1Portrait" type="TextureRect" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_constants/separation = 6
 
-[node name="P1Name" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/VBox"]
+[node name="P1Name" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
 theme_override_font_sizes/font_size = 20
 text = "P1 (Host)"
 
-[node name="P1Char" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/VBox"]
+[node name="P1Char" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "Personaje: Cahuide"
 
-[node name="P1Ready" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/VBox"]
+[node name="P1Ready" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "⏳ No listo"
+
+[node name="PlayersSeparator" type="VSeparator" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow"]
+layout_mode = 2
 
 [node name="P2Card" type="PanelContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="VBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card"]
+[node name="HBox" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card"]
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_constants/separation = 6
 
-[node name="P2Name" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/VBox"]
+[node name="P2Name" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.92, 1, 1)
 theme_override_font_sizes/font_size = 20
 text = "P2 (Cliente): Esperando..."
+horizontal_alignment = 2
 
-[node name="P2Char" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/VBox"]
+[node name="P2Char" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "Sin conectar"
+horizontal_alignment = 2
 
-[node name="P2Ready" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/VBox"]
+[node name="P2Ready" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "— Sin conectar"
+horizontal_alignment = 2
+
+[node name="P2Portrait" type="TextureRect" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox"]
+visible = false
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
 
 [node name="HSeparator2" type="HSeparator" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox"]
 layout_mode = 2
@@ -299,9 +332,22 @@ theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
 theme_override_font_sizes/font_size = 18
 text = "🛡️ Tu Personaje"
 
-[node name="CharSelect" type="OptionButton" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox"]
-custom_minimum_size = Vector2(0, 40)
+[node name="CharSelectRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox"]
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="CharPortrait" type="TextureRect" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox/CharSelectRow"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharSelect" type="OptionButton" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox/CharSelectRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 
 [node name="CharDesc" type="Label" parent="MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox"]
 layout_mode = 2

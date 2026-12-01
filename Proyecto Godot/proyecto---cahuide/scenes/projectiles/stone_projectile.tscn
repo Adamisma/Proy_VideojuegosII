@@ -1,10 +1,17 @@
-[gd_scene format=3 uid="uid://b053hgvqgwfru"]
+[gd_scene load_steps=5 format=3 uid="uid://b053hgvqgwfru"]
 
 [ext_resource type="Texture2D" uid="uid://b1k6n1j8wn7ni" path="res://assets/projectiles/Piedra_02.png" id="1_1ytqs"]
 [ext_resource type="Script" uid="uid://bj52flgm6ic8b" path="res://scripts/projectiles/stone_projectile.gd" id="1_8ujap"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_e0yrb"]
-radius = 4.1231055
+radius = 6.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_fire"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_fire_trail"]
+offsets = PackedFloat32Array(0, 0.35, 0.75, 1)
+colors = PackedColorArray(1, 0.96, 0.55, 1, 1, 0.52, 0.1, 0.95, 0.85, 0.18, 0.04, 0.65, 0.35, 0.05, 0.02, 0)
 
 [node name="stone_projectile" type="Area2D" unique_id=1331034320]
 collision_layer = 8
@@ -12,7 +19,23 @@ collision_mask = 7
 script = ExtResource("1_8ujap")
 damage = 15
 
+[node name="FireTrail" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_fire")
+amount = 20
+lifetime = 0.32
+local_coords = false
+emission_shape = 1
+emission_sphere_radius = 5.0
+spread = 180.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 12.0
+initial_velocity_max = 38.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_fire_trail")
+
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1852615063]
+modulate = Color(1.15, 0.78, 0.52, 1)
 position = Vector2(2.3841858e-07, -2.3841858e-07)
 scale = Vector2(0.044189453, 0.044189453)
 texture = ExtResource("1_1ytqs")

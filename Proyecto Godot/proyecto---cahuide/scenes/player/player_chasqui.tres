@@ -1,0 +1,149 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bd3kpets086o2"]
+
+[ext_resource type="Texture2D" uid="uid://dadx2xcsmmxbj" path="res://assets/characters/player/Chasqui/Ataque/1.png" id="1_boi2d"]
+[ext_resource type="Texture2D" uid="uid://doskk2laowmgx" path="res://assets/characters/player/Chasqui/Ataque/2.png" id="2_bd3vv"]
+[ext_resource type="Texture2D" uid="uid://c23b8e8m37t2v" path="res://assets/characters/player/Chasqui/Ataque/3.png" id="3_23a55"]
+[ext_resource type="Texture2D" uid="uid://c6an3agjldt63" path="res://assets/characters/player/Chasqui/Ataque/4.png" id="4_knden"]
+[ext_resource type="Texture2D" uid="uid://ci4liv5ir27tl" path="res://assets/characters/player/Chasqui/Muerte/1.png" id="5_gvp03"]
+[ext_resource type="Texture2D" uid="uid://cvkwhneadxryb" path="res://assets/characters/player/Chasqui/Muerte/2.png" id="6_7isel"]
+[ext_resource type="Texture2D" uid="uid://bvl58einlqv1j" path="res://assets/characters/player/Chasqui/Muerte/3.png" id="7_ly8pk"]
+[ext_resource type="Texture2D" uid="uid://c3o5k4enshoyh" path="res://assets/characters/player/Chasqui/Muerte/4.png" id="8_ehw4m"]
+[ext_resource type="Texture2D" uid="uid://8ckoijph8ei0" path="res://assets/characters/player/Chasqui/Muerte/5.png" id="9_ortih"]
+[ext_resource type="Texture2D" uid="uid://bw4vevu05tj2e" path="res://assets/characters/player/Chasqui/Hurt/1.png" id="10_57owk"]
+[ext_resource type="Texture2D" uid="uid://bvt26k2weq4r5" path="res://assets/characters/player/Chasqui/Hurt/2.png" id="11_qjj1g"]
+[ext_resource type="Texture2D" uid="uid://b344gryeflmn5" path="res://assets/characters/player/Chasqui/Hurt/3.png" id="12_ja306"]
+[ext_resource type="Texture2D" uid="uid://b0vw3j5qci7tj" path="res://assets/characters/player/Chasqui/Idle/1.png" id="13_3rsya"]
+[ext_resource type="Texture2D" uid="uid://kwb7qu3nlsbf" path="res://assets/characters/player/Chasqui/Idle/2.png" id="14_nn6hu"]
+[ext_resource type="Texture2D" uid="uid://c4ipdcfc1xjer" path="res://assets/characters/player/Chasqui/Idle/3.png" id="15_4jkb6"]
+[ext_resource type="Texture2D" uid="uid://bp23qjngb7di8" path="res://assets/characters/player/Chasqui/Salto/1.png" id="16_q0ptn"]
+[ext_resource type="Texture2D" uid="uid://u7t1g8hfpr1j" path="res://assets/characters/player/Chasqui/Salto/2.png" id="17_blly7"]
+[ext_resource type="Texture2D" uid="uid://b346pnh42r07f" path="res://assets/characters/player/Chasqui/Salto/3.png" id="18_ydfxh"]
+[ext_resource type="Texture2D" uid="uid://d2pcwe8align6" path="res://assets/characters/player/Chasqui/Correr/1.png" id="19_toqqq"]
+[ext_resource type="Texture2D" uid="uid://b721pj1h4rsd2" path="res://assets/characters/player/Chasqui/Correr/2.png" id="20_xcrw0"]
+[ext_resource type="Texture2D" uid="uid://g488bsehi0me" path="res://assets/characters/player/Chasqui/Correr/3.png" id="21_oshng"]
+[ext_resource type="Texture2D" uid="uid://c8gkgp0xqftl1" path="res://assets/characters/player/Chasqui/Correr/4.png" id="22_f5o64"]
+[ext_resource type="Texture2D" uid="uid://h3v0xev3t0fu" path="res://assets/characters/player/Chasqui/Walk/1.png" id="23_v26yi"]
+[ext_resource type="Texture2D" uid="uid://c5i5g4yymim4b" path="res://assets/characters/player/Chasqui/Walk/2.png" id="24_0wfqb"]
+[ext_resource type="Texture2D" uid="uid://w5tcjkonw7rq" path="res://assets/characters/player/Chasqui/Walk/3.png" id="25_qn5be"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_boi2d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_bd3vv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_23a55")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_knden")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_gvp03")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_7isel")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_ly8pk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ehw4m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_ortih")
+}],
+"loop": false,
+"name": &"dead",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_57owk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_qjj1g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_ja306")
+}],
+"loop": false,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_3rsya")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_nn6hu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_4jkb6")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_q0ptn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_blly7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_ydfxh")
+}],
+"loop": false,
+"name": &"jump",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_toqqq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_xcrw0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_oshng")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_xcrw0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_toqqq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_f5o64")
+}],
+"loop": true,
+"name": &"run",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("23_v26yi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_0wfqb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_qn5be")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_0wfqb")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 6.0
+}]

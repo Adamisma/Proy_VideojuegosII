@@ -64,6 +64,7 @@ var health: int = 20
 @export var melee_damage: int = 25
 @export var stone_projectile_scene: PackedScene = preload("res://scenes/projectiles/stone_projectile.tscn")
 @export var spear_projectile_scene: PackedScene = preload("res://scenes/projectiles/spear_projectile.tscn")
+@export var ice_orb_projectile_scene: PackedScene = preload("res://scenes/projectiles/ice_orb_projectile.tscn")
 @export var stone_speed_x: float = 430.0
 @export var stone_speed_y: float = -380.0
 @export var attack_cooldown: float = 0.38
@@ -111,8 +112,8 @@ var is_transforming: bool = false
 var was_on_floor: bool = false
 var facing_direction: float = 1.0 # 1 derecha, -1 izquierda
 
-# 0 = Piedra, 1 = Lanza
-var current_ranged_weapon: int = 0
+# 0 = Piedra Ígnea, 1 = Lanza Inca, 2 = Orbe Glacial
+var current_ranged_weapon: int = 1
 var flash_material: ShaderMaterial
 
 # --- MULTIJUGADOR LAN (US-05) ---
@@ -120,10 +121,13 @@ var peer_id: int = 1
 var player_slot: int = 1
 var player_display_name: String = "Cahuide"
 var character_id: String = "cahuide"
+var can_transform_sol: bool = true
 var base_tint: Color = Color(1.0, 1.0, 1.0, 1.0)
 var ranged_damage_bonus: int = 0
 var _base_max_speed: float = 260.0
 var _base_melee_damage: int = 25
+var _char_max_speed: float = 260.0
+var _char_melee_damage: int = 25
 var _net_sync_accum: float = 0.0
 var _net_target_pos: Vector2 = Vector2.ZERO
 var _net_last_anim_idx: int = -1
@@ -154,21 +158,39 @@ func _apply_network_setup() -> void:
 	# Aplicar perfil de personaje elegido en el lobby
 	if is_lan and NetworkManager:
 		var char_data: Dictionary = NetworkManager.get_character_data(character_id)
+		can_transform_sol = bool(char_data.get("can_transform", true))
 		base_tint = char_data.get("tint", Color(1.0, 1.0, 1.0, 1.0))
 		max_health = int(char_data.get("max_health", 20))
 		health = max_health
 		var speed_mult := float(char_data.get("speed_mult", 1.0))
-		max_speed = _base_max_speed * speed_mult
+		_char_max_speed = _base_max_speed * speed_mult
+		max_speed = _char_max_speed
 		if movement:
 			movement.max_speed = max_speed
-		melee_damage = _base_melee_damage + int(char_data.get("melee_bonus", 0))
+		_char_melee_damage = _base_melee_damage + int(char_data.get("melee_bonus", 0))
+		melee_damage = _char_melee_damage
 		if melee_hitbox and "damage" in melee_hitbox:
 			melee_hitbox.damage = melee_damage
 		ranged_damage_bonus = int(char_data.get("ranged_bonus", 0))
 		current_ranged_weapon = int(char_data.get("start_weapon", 0))
+
+		var frames_path: String = str(char_data.get("frames", ""))
+		if not frames_path.is_empty() and ResourceLoader.exists(frames_path):
+			var loaded_frames := load(frames_path) as SpriteFrames
+			if loaded_frames:
+				normal_frames = loaded_frames
+				if animated_sprite:
+					animated_sprite.sprite_frames = normal_frames
+					animated_sprite.play("idle")
+
 		if animated_sprite:
 			animated_sprite.modulate = base_tint
 		_ensure_name_tag(char_data.get("badge_color", Color(1.0, 0.88, 0.3, 1.0)))
+	else:
+		can_transform_sol = true
+		current_ranged_weapon = 1
+		_char_max_speed = _base_max_speed
+		_char_melee_damage = _base_melee_damage
 
 	# Solo el jugador controlado localmente activa su cámara
 	if camera:
@@ -182,8 +204,7 @@ func _apply_network_setup() -> void:
 		health_changed.emit(health, max_health)
 		if EventBus:
 			EventBus.player_damaged.emit(health, max_health)
-			var w_name := "Lanza Inca" if current_ranged_weapon == 1 else "Piedra Ancestral"
-			EventBus.ranged_weapon_swapped.emit(w_name)
+			EventBus.ranged_weapon_swapped.emit(_get_weapon_name(current_ranged_weapon))
 		if is_lan and NetworkManager:
 			NetworkManager.broadcast_local_health(health, max_health, is_dead)
 
@@ -463,15 +484,23 @@ func _handle_combat_inputs() -> void:
 	if Input.is_action_just_pressed("shoot") and shoot_timer <= 0.0:
 		_execute_ranged_attack()
 
-	# Atajo secundario de piedra directa [L]
+	# Atajo secundario de disparo [L]
 	if Input.is_action_just_pressed("stone_shoot") and shoot_timer <= 0.0:
-		_throw_stone()
+		_execute_ranged_attack()
+
+func _get_weapon_name(weapon_id: int) -> String:
+	match weapon_id:
+		0:
+			return "Piedra Ígnea"
+		2:
+			return "Orbe Glacial"
+		_:
+			return "Lanza Inca"
 
 func _swap_ranged_weapon() -> void:
-	current_ranged_weapon = 1 if current_ranged_weapon == 0 else 0
-	var w_name: String = "Lanza Inca" if current_ranged_weapon == 1 else "Piedra Ancestral"
+	# Cada héroe tiene su ataque a distancia característico fijo
 	if EventBus:
-		EventBus.ranged_weapon_swapped.emit(w_name)
+		EventBus.ranged_weapon_swapped.emit(_get_weapon_name(current_ranged_weapon))
 
 func _execute_melee_attack() -> void:
 	attack_timer = attack_cooldown
@@ -505,10 +534,13 @@ func _spawn_attack_wave() -> void:
 			wave.setup(facing_direction)
 
 func _execute_ranged_attack() -> void:
-	if current_ranged_weapon == 0:
-		_throw_stone()
-	else:
-		_throw_spear()
+	match current_ranged_weapon:
+		0:
+			_throw_stone()
+		2:
+			_cast_ice_orb()
+		_:
+			_throw_spear()
 
 func _throw_stone() -> void:
 	if stone_projectile_scene == null:
@@ -516,7 +548,8 @@ func _throw_stone() -> void:
 	shoot_timer = shoot_cooldown
 
 	var spawn_pos := global_position + Vector2(facing_direction * 28.0, -10.0)
-	var bonus_dmg: int = (10 if has_sol_powerup else 0) + ranged_damage_bonus
+	var sol_stone_bonus: int = (10 if can_transform_sol else 5) if has_sol_powerup else 0
+	var bonus_dmg: int = sol_stone_bonus + ranged_damage_bonus
 	_spawn_stone_instance(spawn_pos, facing_direction, bonus_dmg)
 
 	if NetworkManager and NetworkManager.is_multiplayer_active() and is_local_controlled():
@@ -535,7 +568,8 @@ func _throw_spear() -> void:
 	shoot_timer = shoot_cooldown + 0.15
 
 	var spawn_pos := global_position + Vector2(facing_direction * 32.0, -8.0)
-	var bonus_dmg: int = (15 if has_sol_powerup else 0) + ranged_damage_bonus
+	var sol_spear_bonus: int = (15 if can_transform_sol else 8) if has_sol_powerup else 0
+	var bonus_dmg: int = sol_spear_bonus + ranged_damage_bonus
 	_spawn_spear_instance(spawn_pos, facing_direction, bonus_dmg)
 
 	if NetworkManager and NetworkManager.is_multiplayer_active() and is_local_controlled():
@@ -548,6 +582,26 @@ func _spawn_spear_instance(spawn_pos: Vector2, dir_x: float, bonus_dmg: int) -> 
 	spear.damage = 30 + bonus_dmg
 	spear.launch(Vector2(dir_x, 0.0))
 
+func _cast_ice_orb() -> void:
+	if ice_orb_projectile_scene == null:
+		return
+	shoot_timer = shoot_cooldown + 0.1
+
+	var spawn_pos := global_position + Vector2(facing_direction * 34.0, -12.0)
+	var sol_orb_bonus: int = (10 if can_transform_sol else 6) if has_sol_powerup else 0
+	var bonus_dmg: int = sol_orb_bonus + ranged_damage_bonus
+	_spawn_ice_orb_instance(spawn_pos, facing_direction, bonus_dmg)
+
+	if NetworkManager and NetworkManager.is_multiplayer_active() and is_local_controlled():
+		_rpc_remote_projectile.rpc(2, spawn_pos, facing_direction, bonus_dmg)
+
+func _spawn_ice_orb_instance(spawn_pos: Vector2, dir_x: float, bonus_dmg: int) -> void:
+	var orb := ProjectilePool.acquire(ice_orb_projectile_scene, get_tree().current_scene, spawn_pos) as IceOrbProjectile
+	if orb == null:
+		return
+	orb.damage = 24 + bonus_dmg
+	orb.launch(dir_x)
+
 # ====================================================================
 # POWER-UP DEL SOL Y SKINS DINÁMICOS
 # ====================================================================
@@ -559,7 +613,34 @@ func apply_powerup_sol() -> void:
 	if NetworkManager and NetworkManager.is_multiplayer_active() and local_ctrl:
 		_rpc_remote_powerup_sol.rpc(sol_duration)
 
-	# Pausa de movimiento e inmunidad estilo Super Mario durante la transformación
+	# Curación de 2 puntos (1 corazón)
+	health = mini(health + 2, max_health)
+	health_changed.emit(health, max_health)
+	if local_ctrl:
+		if EventBus:
+			EventBus.player_damaged.emit(health, max_health)
+		if NetworkManager and NetworkManager.is_multiplayer_active():
+			NetworkManager.broadcast_local_health(health, max_health, false)
+
+	# Chasqui y Guardián: no se transforman, reciben un ligero boost directo de atributos
+	if not can_transform_sol:
+		has_sol_powerup = true
+		sol_timer = sol_duration
+		max_speed = _char_max_speed * 1.12
+		if movement:
+			movement.max_speed = max_speed
+		melee_damage = _char_melee_damage + 5
+		if melee_hitbox and "damage" in melee_hitbox:
+			melee_hitbox.damage = melee_damage
+		if solar_sparks:
+			solar_sparks.emitting = true
+		if sfx_transform:
+			sfx_transform.play()
+		if local_ctrl and EventBus:
+			EventBus.player_powerup_activated.emit(sol_duration)
+		return
+
+	# Cahuide: Pausa de movimiento e inmunidad estilo Super Mario durante la transformación
 	is_transforming = true
 	is_invulnerable = true
 	is_dashing = false
@@ -569,15 +650,6 @@ func apply_powerup_sol() -> void:
 
 	if melee_hitbox:
 		melee_hitbox.monitoring = false
-
-	# Curación de 2 puntos (1 corazón)
-	health = mini(health + 2, max_health)
-	health_changed.emit(health, max_health)
-	if local_ctrl:
-		if EventBus:
-			EventBus.player_damaged.emit(health, max_health)
-		if NetworkManager and NetworkManager.is_multiplayer_active():
-			NetworkManager.broadcast_local_health(health, max_health, false)
 
 	# Sonido de transformación al transformarse
 	if sfx_transform:
@@ -654,7 +726,24 @@ func _remove_sol_powerup() -> void:
 	if NetworkManager and NetworkManager.is_multiplayer_active() and local_ctrl:
 		_rpc_remote_remove_powerup_sol.rpc()
 
-	# Pausa de movimiento estilo Mario durante la des-transformación
+	# Chasqui y Guardián: revertir boost ligero sin animación de des-transformación
+	if not can_transform_sol:
+		has_sol_powerup = false
+		max_speed = _char_max_speed
+		if movement:
+			movement.max_speed = max_speed
+		melee_damage = _char_melee_damage
+		if melee_hitbox and "damage" in melee_hitbox:
+			melee_hitbox.damage = melee_damage
+		if solar_sparks:
+			solar_sparks.emitting = false
+		if animated_sprite:
+			animated_sprite.modulate = base_tint
+		if local_ctrl and EventBus:
+			EventBus.player_powerup_ended.emit()
+		return
+
+	# Cahuide: Pausa de movimiento estilo Mario durante la des-transformación
 	is_transforming = true
 	is_invulnerable = true
 	is_dashing = false
@@ -928,6 +1017,8 @@ func _rpc_remote_melee(facing: float) -> void:
 func _rpc_remote_projectile(weapon_type: int, spawn_pos: Vector2, dir_x: float, bonus_dmg: int) -> void:
 	if weapon_type == 0:
 		_spawn_stone_instance(spawn_pos, dir_x, bonus_dmg)
+	elif weapon_type == 2:
+		_spawn_ice_orb_instance(spawn_pos, dir_x, bonus_dmg)
 	else:
 		_spawn_spear_instance(spawn_pos, dir_x, bonus_dmg)
 

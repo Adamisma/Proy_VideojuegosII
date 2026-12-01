@@ -19,6 +19,8 @@ var _has_impacted: bool = false
 var _time_alive: float = 0.0
 var is_pooled: bool = false
 
+@onready var fire_trail: CPUParticles2D = get_node_or_null("FireTrail")
+
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
@@ -32,10 +34,15 @@ func activate(pos: Vector2) -> void:
 	set_deferred("monitoring", true)
 	set_deferred("monitorable", true)
 	set_physics_process(true)
+	if fire_trail:
+		fire_trail.emitting = true
+		fire_trail.restart()
 
 func recycle() -> void:
 	_has_impacted = false
 	_time_alive = 0.0
+	if fire_trail:
+		fire_trail.emitting = false
 	hide()
 	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)

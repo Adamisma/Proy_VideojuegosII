@@ -23,14 +23,18 @@ const DIFF_KEYS: Array[String] = ["facil", "normal", "dificil"]
 # Panel de sala pre-partida
 @onready var room_panel: PanelContainer = $MarginContainer/VBoxContainer/ContentArea/RoomPanel
 @onready var room_info_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/RoomInfoLabel
-@onready var p1_name_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/VBox/P1Name
-@onready var p1_char_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/VBox/P1Char
-@onready var p1_ready_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/VBox/P1Ready
-@onready var p2_name_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/VBox/P2Name
-@onready var p2_char_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/VBox/P2Char
-@onready var p2_ready_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/VBox/P2Ready
+@onready var p1_portrait: TextureRect = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox/P1Portrait
+@onready var p1_name_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox/VBox/P1Name
+@onready var p1_char_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox/VBox/P1Char
+@onready var p1_ready_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P1Card/HBox/VBox/P1Ready
+@onready var p2_portrait: TextureRect = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox/P2Portrait
+@onready var p2_name_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox/VBox/P2Name
+@onready var p2_char_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox/VBox/P2Char
+@onready var p2_ready_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/PlayersRow/P2Card/HBox/VBox/P2Ready
 
-@onready var char_select: OptionButton = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox/CharSelect
+@onready var char_title_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox/CharTitle
+@onready var char_portrait: TextureRect = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox/CharSelectRow/CharPortrait
+@onready var char_select: OptionButton = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox/CharSelectRow/CharSelect
 @onready var char_desc_label: Label = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/CharBox/CharDesc
 @onready var map_select: OptionButton = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/OptionsBox/MapRow/MapSelect
 @onready var diff_select: OptionButton = $MarginContainer/VBoxContainer/ContentArea/RoomPanel/VBox/ConfigRow/OptionsBox/DiffRow/DiffSelect
@@ -44,6 +48,21 @@ const DIFF_KEYS: Array[String] = ["facil", "normal", "dificil"]
 @onready var status_label: Label = $MarginContainer/VBoxContainer/StatusPanel/StatusLabel
 
 var _updating_ui: bool = false
+var _portrait_cache: Dictionary = {}
+
+
+func _get_character_portrait(char_id: String) -> Texture2D:
+	if _portrait_cache.has(char_id):
+		return _portrait_cache[char_id]
+	if NetworkManager == null:
+		return null
+	var data: Dictionary = NetworkManager.get_character_data(char_id)
+	var path: String = str(data.get("portrait", ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var tex := load(path) as Texture2D
+	_portrait_cache[char_id] = tex
+	return tex
 
 
 func _ready() -> void:
@@ -196,7 +215,10 @@ func _on_char_selected(index: int) -> void:
 	if _updating_ui or NetworkManager == null:
 		return
 	if index >= 0 and index < CHAR_KEYS.size():
-		NetworkManager.request_set_character(CHAR_KEYS[index])
+		var char_key := CHAR_KEYS[index]
+		if char_portrait:
+			char_portrait.texture = _get_character_portrait(char_key)
+		NetworkManager.request_set_character(char_key)
 
 
 func _on_options_changed(_index: int) -> void:
@@ -257,9 +279,13 @@ func _refresh_room_ui() -> void:
 	# Mostrar datos de Jugador 1 (Host, peer_id = 1)
 	if NetworkManager.players.has(1):
 		var p1: Dictionary = NetworkManager.players[1]
-		var c1: Dictionary = NetworkManager.get_character_data(str(p1.get("character", "cahuide")))
+		var p1_char_key := str(p1.get("character", "cahuide"))
+		var c1: Dictionary = NetworkManager.get_character_data(p1_char_key)
 		p1_name_label.text = "P1 (Host): %s" % str(p1.get("name", "Jugador 1"))
 		p1_char_label.text = "Personaje: %s" % str(c1.get("name", "Cahuide"))
+		if p1_portrait:
+			p1_portrait.texture = _get_character_portrait(p1_char_key)
+			p1_portrait.visible = (p1_portrait.texture != null)
 		var r1 := bool(p1.get("ready", false))
 		p1_ready_label.text = "✔ LISTO" if r1 else "⏳ No listo"
 		p1_ready_label.modulate = Color(0.35, 1.0, 0.45) if r1 else Color(1.0, 0.85, 0.35)
@@ -273,19 +299,28 @@ func _refresh_room_ui() -> void:
 
 	if p2_id != -1:
 		var p2: Dictionary = NetworkManager.players[p2_id]
-		var c2: Dictionary = NetworkManager.get_character_data(str(p2.get("character", "chasqui")))
+		var p2_char_key := str(p2.get("character", "chasqui"))
+		var c2: Dictionary = NetworkManager.get_character_data(p2_char_key)
 		p2_name_label.text = "P2 (Cliente): %s" % str(p2.get("name", "Jugador 2"))
 		p2_char_label.text = "Personaje: %s" % str(c2.get("name", "Chasqui"))
+		if p2_portrait:
+			p2_portrait.texture = _get_character_portrait(p2_char_key)
+			p2_portrait.visible = (p2_portrait.texture != null)
 		var r2 := bool(p2.get("ready", false))
 		p2_ready_label.text = "✔ LISTO" if r2 else "⏳ No listo"
 		p2_ready_label.modulate = Color(0.35, 1.0, 0.45) if r2 else Color(1.0, 0.85, 0.35)
 	else:
 		p2_name_label.text = "P2 (Cliente): Esperando conexión..."
 		p2_char_label.text = "Comparte tu IP LAN y puerto %d" % NetworkManager.current_port
+		if p2_portrait:
+			p2_portrait.texture = null
+			p2_portrait.visible = false
 		p2_ready_label.text = "— Sin conectar"
 		p2_ready_label.modulate = Color(0.7, 0.7, 0.7)
 
-	# Sincronizar selector de personaje propio
+	# Sincronizar selector de personaje propio (solo afecta al jugador activo local)
+	if char_title_label:
+		char_title_label.text = "🛡️ Tu Personaje (P1 - Host)" if is_srv else "🛡️ Tu Personaje (P2 - Cliente)"
 	var my_info: Dictionary = NetworkManager.get_player_info(my_id)
 	var my_char_key := str(my_info.get("character", "cahuide"))
 	var char_idx := CHAR_KEYS.find(my_char_key)
@@ -293,6 +328,8 @@ func _refresh_room_ui() -> void:
 		char_select.select(char_idx)
 	var my_char_data: Dictionary = NetworkManager.get_character_data(my_char_key)
 	char_desc_label.text = str(my_char_data.get("desc", ""))
+	if char_portrait:
+		char_portrait.texture = _get_character_portrait(my_char_key)
 
 	# Sincronizar opciones de partida (solo el Host puede cambiarlas)
 	var map_key := str(NetworkManager.game_options.get("map", "level_01"))

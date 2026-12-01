@@ -16,38 +16,47 @@ const CHARACTERS: Dictionary = {
 	"cahuide": {
 		"name": "Cahuide (Guerrero)",
 		"short": "Cahuide",
-		"desc": "Equilibrado: combate cuerpo a cuerpo y Piedra Ancestral.",
+		"desc": "Equilibrado: combate cuerpo a cuerpo y Lanza Inca.",
+		"portrait": "res://assets/characters/player/Retratos/Cahuide - Rostro.png",
+		"frames": "res://scenes/player/player_frames.tres",
+		"can_transform": true,
 		"tint": Color(1.0, 1.0, 1.0, 1.0),
 		"badge_color": Color(1.0, 0.85, 0.25, 1.0),
 		"speed_mult": 1.0,
 		"max_health": 20,
 		"melee_bonus": 0,
 		"ranged_bonus": 0,
-		"start_weapon": 0
+		"start_weapon": 1
 	},
 	"chasqui": {
 		"name": "Chasqui Andino",
 		"short": "Chasqui",
-		"desc": "Ágil: +15% velocidad, +5 daño a distancia e inicia con Lanza Inca.",
-		"tint": Color(0.72, 1.0, 0.90, 1.0),
+		"desc": "Ágil: +15% velocidad, +5 daño a distancia y Piedra Ígnea.",
+		"portrait": "res://assets/characters/player/Retratos/Chasqui - Rostro.png",
+		"frames": "res://scenes/player/player_chasqui.tres",
+		"can_transform": false,
+		"tint": Color(1.0, 1.0, 1.0, 1.0),
 		"badge_color": Color(0.35, 0.95, 0.82, 1.0),
 		"speed_mult": 1.15,
 		"max_health": 18,
 		"melee_bonus": 0,
 		"ranged_bonus": 5,
-		"start_weapon": 1
+		"start_weapon": 0
 	},
 	"guardian": {
 		"name": "Guardián Solar",
 		"short": "Guardián",
-		"desc": "Fuerza solar: +10 daño cuerpo a cuerpo y armadura dorada.",
-		"tint": Color(1.0, 0.88, 0.56, 1.0),
+		"desc": "Fuerza solar: +10 daño cuerpo a cuerpo y Orbe Glacial con bastón.",
+		"portrait": "res://assets/characters/player/Retratos/Guardian - Rostro.png",
+		"frames": "res://scenes/player/player_guardian.tres",
+		"can_transform": false,
+		"tint": Color(1.0, 1.0, 1.0, 1.0),
 		"badge_color": Color(1.0, 0.62, 0.22, 1.0),
 		"speed_mult": 0.95,
 		"max_health": 20,
 		"melee_bonus": 10,
 		"ranged_bonus": 0,
-		"start_weapon": 0
+		"start_weapon": 2
 	}
 }
 
