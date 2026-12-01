@@ -59,6 +59,9 @@ func _on_body_entered(body: Node2D) -> void:
 
 	# Si impacta contra terreno o estructuras sólidas
 	if body is TileMap or body is TileMapLayer or body is StaticBody2D:
+		_has_impacted = true
+		if AudioManager:
+			AudioManager.play_sfx_named(&"projectile_impact", 0.12, -4.0)
 		_impact_and_destroy()
 		return
 	

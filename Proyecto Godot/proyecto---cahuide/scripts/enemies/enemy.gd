@@ -58,9 +58,23 @@ var _closest_player_dist: float = 9999.0
 var _last_synced_pos: Vector2 = Vector2.ZERO
 var _last_synced_anim: int = -1
 var _last_synced_hp: int = -1
+var _alert_sfx_cooldown_ms: int = 0
 
 func _is_network_client() -> bool:
 	return NetworkManager != null and NetworkManager.is_multiplayer_active() and not multiplayer.is_server()
+
+func _is_audible_to_local_player(max_dist: float = 820.0) -> bool:
+	if not is_inside_tree():
+		return false
+	for node in get_tree().get_nodes_in_group("player"):
+		var p := node as Node2D
+		if p != null and is_instance_valid(p) and (not p.has_method("is_local_controlled") or p.is_local_controlled()):
+			return global_position.distance_to(p.global_position) <= max_dist
+	return true
+
+func _play_sfx_nearby(sfx_name: StringName, pitch_variance: float = 0.08, volume_db: float = -1.5, max_dist: float = 820.0) -> void:
+	if AudioManager and _is_audible_to_local_player(max_dist):
+		AudioManager.play_sfx_named(sfx_name, pitch_variance, volume_db)
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -229,6 +243,9 @@ func execute_attack() -> void:
 		_execute_melee_attack()
 
 func _execute_melee_attack() -> void:
+	_play_sfx_nearby(&"enemy_attack", 0.08, -2.0)
+	if NetworkManager and NetworkManager.is_multiplayer_active() and multiplayer.is_server():
+		_rpc_enemy_melee_fx.rpc()
 	if hitbox:
 		hitbox.damage = damage # Asegura el daño melee (1 de daño)
 		hitbox.monitoring = true
@@ -257,6 +274,7 @@ func _spawn_enemy_projectile(spawn_pos: Vector2, shoot_dir: Vector2, spd: float,
 	proj.damage = ranged_damage if authoritative else 0
 	proj.speed = spd
 	proj.set_direction(shoot_dir)
+	_play_sfx_nearby(&"enemy_shoot", 0.08, -1.5)
 	if not authoritative:
 		# Visual en cliente; el Host aplica el daño real para evitar impactos duplicados
 		proj.set_deferred("monitoring", false)
@@ -265,11 +283,6 @@ func _spawn_enemy_projectile(spawn_pos: Vector2, shoot_dir: Vector2, spd: float,
 func _on_received_damage(amount: int, knockback: Vector2) -> void:
 	if _is_network_client():
 		return
-	print(
-		"[DAÑO ENEMIGO - HURTBOX] ",
-		enemy_name,
-		" | Cantidad recibida: ", amount
-	)
 	take_direct_damage(amount, knockback)
 
 func take_direct_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
@@ -278,15 +291,7 @@ func take_direct_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 	if is_dead or health <= 0:
 		return
 
-	var vida_anterior: int = health
 	health = max(0, health - amount)
-
-	print(
-		"[DAÑO ENEMIGO] ", enemy_name,
-		" | Daño recibido: ", amount,
-		" | Vida anterior: ", vida_anterior,
-		" | Vida actual: ", health
-	)
 
 	if health_bar:
 		health_bar.value = health
@@ -300,10 +305,12 @@ func take_direct_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 
 	if health <= 0:
 		is_dead = true
+		_play_sfx_nearby(&"enemy_death", 0.08, -1.0)
 		_spawn_death_burst()
 		if state_machine:
 			state_machine.transition_to("dead")
 	else:
+		_play_sfx_nearby(&"enemy_hit", 0.1, -1.5)
 		if state_machine:
 			state_machine.transition_to("hurt")
 
@@ -412,6 +419,7 @@ func _rpc_enemy_damaged(new_hp: int, dead_flag: bool, knockback: Vector2) -> voi
 	_spawn_hit_sparks(knockback)
 	if dead_flag and not is_dead:
 		is_dead = true
+		_play_sfx_nearby(&"enemy_death", 0.08, -1.0)
 		disable_collisions()
 		_spawn_death_burst()
 		play_animation("dead")
@@ -420,15 +428,25 @@ func _rpc_enemy_damaged(new_hp: int, dead_flag: bool, knockback: Vector2) -> voi
 		var tween := create_tween()
 		tween.tween_property(self, "modulate:a", 0.0, 0.7)
 		tween.tween_callback(queue_free)
+	elif not dead_flag:
+		_play_sfx_nearby(&"enemy_hit", 0.1, -1.5)
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_spawn_enemy_projectile(spawn_pos: Vector2, shoot_dir: Vector2, spd: float) -> void:
 	_spawn_enemy_projectile(spawn_pos, shoot_dir, spd, false)
 
+@rpc("authority", "call_remote", "unreliable")
+func _rpc_enemy_melee_fx() -> void:
+	_play_sfx_nearby(&"enemy_attack", 0.08, -2.0)
+
 func _on_player_entered_detection(body: Node2D) -> void:
 	if body.is_in_group("player") and body is CharacterBody2D:
 		player = body as CharacterBody2D
 		if state_machine and (state_machine.current_state is EnemyStateIdle or state_machine.current_state is EnemyStatePatrol):
+			var now := Time.get_ticks_msec()
+			if now - _alert_sfx_cooldown_ms >= 2500:
+				_alert_sfx_cooldown_ms = now
+				_play_sfx_nearby(&"enemy_alert", 0.06, -4.0)
 			state_machine.transition_to("chase")
 
 func _on_player_exited_detection(_body: Node2D) -> void:

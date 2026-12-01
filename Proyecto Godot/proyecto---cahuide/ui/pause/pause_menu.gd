@@ -32,11 +32,10 @@ func _ready() -> void:
 	if quit_btn:
 		quit_btn.pressed.connect(_on_quit_pressed)
 
-	_make_touch_friendly(resume_btn)
-	_make_touch_friendly(save_btn)
-	_make_touch_friendly(restart_cp_btn)
-	_make_touch_friendly(main_menu_btn)
-	_make_touch_friendly(quit_btn)
+	for btn in [resume_btn, save_btn, restart_cp_btn, main_menu_btn, quit_btn]:
+		UIHelpers.setup_button(btn)
+
+	_build_audio_controls()
 
 
 var _lan_banner: Label = null
@@ -124,23 +123,48 @@ func _on_quit_pressed() -> void:
 	get_tree().paused = false
 	get_tree().quit()
 
-var _last_press_ticks: Dictionary = {}
+func _build_audio_controls() -> void:
+	if AudioManager == null:
+		return
+	var vbox := get_node_or_null("CenterContainer/PanelContainer/VBoxContainer")
+	if vbox == null or vbox.get_node_or_null("AudioControlsBox") != null:
+		return
 
-func _make_touch_friendly(btn: Button) -> void:
-	if btn == null:
-		return
-	if not (OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")):
-		return
-	btn.pressed.connect(func() -> void:
-		_last_press_ticks[btn] = Time.get_ticks_msec()
-	)
-	btn.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventScreenTouch and not event.pressed:
-			var now := Time.get_ticks_msec()
-			var last: int = _last_press_ticks.get(btn, -99999)
-			if now - last > 300:
-				_last_press_ticks[btn] = now
-				if not btn.disabled and Rect2(Vector2.ZERO, btn.size).has_point(event.position):
-					btn.accept_event()
-					btn.pressed.emit()
-	)
+	var box := VBoxContainer.new()
+	box.name = "AudioControlsBox"
+	box.add_theme_constant_override("separation", 4)
+
+	var sep := HSeparator.new()
+	box.add_child(sep)
+
+	box.add_child(_create_volume_row("Música", AudioManager.get_bus_volume(AudioManager.BUS_MUSIC), func(v: float) -> void:
+		AudioManager.set_music_volume(v)
+	))
+	box.add_child(_create_volume_row("Efectos", AudioManager.get_bus_volume(AudioManager.BUS_SFX), func(v: float) -> void:
+		AudioManager.set_sfx_volume(v)
+	))
+
+	vbox.add_child(box)
+
+
+func _create_volume_row(label_text: String, initial_val: float, on_changed: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+
+	var lbl := Label.new()
+	lbl.text = label_text
+	lbl.custom_minimum_size = Vector2(68, 0)
+	lbl.add_theme_font_size_override("font_size", 13)
+	row.add_child(lbl)
+
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = initial_val
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size = Vector2(120, 20)
+	slider.value_changed.connect(on_changed)
+	row.add_child(slider)
+
+	return row

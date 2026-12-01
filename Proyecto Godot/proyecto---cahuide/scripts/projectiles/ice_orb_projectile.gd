@@ -112,15 +112,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if _has_impacted:
 		return
 
-	if area is HurtboxComponent:
-		var hurtbox := area as HurtboxComponent
-		_has_impacted = true
-		var atk := AttackData.new()
-		atk.damage = damage
-		atk.knockback_force = knockback_force
-		hurtbox.receive_hit(atk, Vector2(dir_x, 0.0))
-		_impact_and_destroy()
-	elif area is Hurtbox:
+	if area is Hurtbox:
 		var hurtbox := area as Hurtbox
 		if hurtbox.is_enemy_hurtbox != is_enemy_projectile:
 			_has_impacted = true
@@ -130,6 +122,8 @@ func _on_area_entered(area: Area2D) -> void:
 
 func _impact_and_destroy() -> void:
 	_has_impacted = true
+	if AudioManager:
+		AudioManager.play_sfx_named(&"ice_shatter", 0.08, -2.5)
 	_spawn_ice_sparks()
 	if is_pooled:
 		recycle()

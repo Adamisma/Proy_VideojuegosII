@@ -69,6 +69,8 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	if body is TileMap or body is TileMapLayer or body is StaticBody2D:
+		if AudioManager:
+			AudioManager.play_sfx_named(&"projectile_impact", 0.12, -4.0)
 		_impact_and_destroy()
 		return
 
@@ -83,16 +85,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if _has_impacted:
 		return
 
-	if area is HurtboxComponent:
-		var hurtbox := area as HurtboxComponent
-		_has_impacted = true
-		var atk := AttackData.new()
-		atk.damage = damage
-		atk.knockback_force = knockback_force
-		atk.is_critical = true
-		hurtbox.receive_hit(atk, velocity.normalized())
-		_impact_and_destroy()
-	elif area is Hurtbox:
+	if area is Hurtbox:
 		var hurtbox := area as Hurtbox
 		if hurtbox.is_enemy_hurtbox != is_enemy_projectile:
 			_has_impacted = true

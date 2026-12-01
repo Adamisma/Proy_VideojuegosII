@@ -20,6 +20,9 @@
 [ext_resource type="Texture2D" uid="uid://dqvn2qmbxbuit" path="res://assets/characters/player/Guardian/Correr/2.png" id="16_3f0ni"]
 [ext_resource type="Texture2D" uid="uid://e1k3hm4otmg8" path="res://assets/characters/player/Guardian/Correr/3.png" id="17_gowrs"]
 [ext_resource type="Texture2D" uid="uid://clueltcdr6a2s" path="res://assets/characters/player/Guardian/Walk/1.png" id="18_gscoa"]
+[ext_resource type="Texture2D" uid="uid://b61bvwthqyhok" path="res://assets/characters/player/Guardian/Idle/1.png" id="20_l8veg"]
+[ext_resource type="Texture2D" uid="uid://cye45e3l51ehg" path="res://assets/characters/player/Guardian/Transform/1.png" id="21_uxtef"]
+[ext_resource type="Texture2D" uid="uid://dw5sgwnmy1471" path="res://assets/characters/player/Guardian/Transform/2.png" id="22_2p4ay"]
 
 [resource]
 animations = [{
@@ -115,6 +118,20 @@ animations = [{
 "loop": true,
 "name": &"run",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_l8veg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_uxtef")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_2p4ay")
+}],
+"loop": true,
+"name": &"transform",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,

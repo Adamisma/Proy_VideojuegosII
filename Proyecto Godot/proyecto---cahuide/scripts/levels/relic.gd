@@ -50,6 +50,9 @@ func _do_collect_relic() -> void:
 		return
 	_collected = true
 
+	if AudioManager:
+		AudioManager.play_sfx_named(&"relic_pickup", 0.03, -1.0)
+
 	if GameState:
 		GameState.register_collected_relic(relic_id, score_value)
 		if NetworkManager and NetworkManager.is_multiplayer_active() and multiplayer.is_server():

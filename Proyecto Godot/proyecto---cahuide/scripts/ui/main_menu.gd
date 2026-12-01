@@ -20,8 +20,6 @@ extends Control
 @onready var save_info_label: Label = get_node_or_null("MarginContainer/VBoxContainer/SaveInfoLabel")
 @onready var ambient_music_player: AudioStreamPlayer = get_node_or_null("AmbientMusic")
 
-var _last_press_ticks: Dictionary = {}
-
 func _ready() -> void:
 	if NetworkManager and NetworkManager.is_lan_session:
 		NetworkManager.disconnect_session(false)
@@ -40,35 +38,11 @@ func _ready() -> void:
 	if btn_continue:
 		btn_continue.pressed.connect(_on_btn_continue_pressed)
 
-	# Soporte táctil directo para móviles (garantiza respuesta incluso si la emulación de mouse falla en Android)
-	_make_touch_friendly(btn_play)
-	_make_touch_friendly(btn_continue)
-	_make_touch_friendly(btn_multiplayer)
-	_make_touch_friendly(btn_controls)
-	_make_touch_friendly(btn_quit)
-	_make_touch_friendly(close_btn)
+	# Soporte táctil móvil y SFX de clic centralizados
+	for btn in [btn_play, btn_continue, btn_multiplayer, btn_controls, btn_quit, close_btn]:
+		UIHelpers.setup_button(btn)
 
 	_update_save_state()
-
-## Permite que cualquier botón responda directamente a toques de pantalla en dispositivos móviles
-func _make_touch_friendly(btn: Button) -> void:
-	if btn == null:
-		return
-	if not (OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")):
-		return
-	btn.pressed.connect(func() -> void:
-		_last_press_ticks[btn] = Time.get_ticks_msec()
-	)
-	btn.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventScreenTouch and not event.pressed:
-			var now := Time.get_ticks_msec()
-			var last: int = _last_press_ticks.get(btn, -99999)
-			if now - last > 300:
-				_last_press_ticks[btn] = now
-				if not btn.disabled and Rect2(Vector2.ZERO, btn.size).has_point(event.position):
-					btn.accept_event()
-					btn.pressed.emit()
-	)
 
 func _update_save_state() -> void:
 	var has_save: bool = SaveManager.has_save() if SaveManager else false
@@ -132,13 +106,17 @@ func _setup_menu_music() -> void:
 	if menu_music == null:
 		return
 
+	if AudioManager:
+		AudioManager.play_music(menu_music, 0.6, music_volume_db)
+		return
+
 	if menu_music is AudioStreamMP3:
 		(menu_music as AudioStreamMP3).loop = true
 
 	if ambient_music_player == null:
 		ambient_music_player = AudioStreamPlayer.new()
 		ambient_music_player.name = "AmbientMusic"
-		ambient_music_player.bus = &"Master"
+		ambient_music_player.bus = &"Music"
 		ambient_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(ambient_music_player)
 

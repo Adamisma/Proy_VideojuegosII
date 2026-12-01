@@ -45,6 +45,7 @@ func _ready() -> void:
 		GameState.current_level_id = level_id
 
 	_setup_ambient_music()
+	_setup_ambient_life()
 	_register_checkpoints()
 
 	if NetworkManager and NetworkManager.is_multiplayer_active():
@@ -358,8 +359,22 @@ func _on_host_disconnected_mid_match() -> void:
 		else:
 			get_tree().change_scene_to_file("res://scenes/ui/lan_lobby.tscn")
 
+func _setup_ambient_life() -> void:
+	if get_node_or_null("AmbientAtmosphere") != null:
+		return
+	var atmosphere := AmbientAtmosphere.new()
+	atmosphere.name = "AmbientAtmosphere"
+	add_child(atmosphere)
+	var theme := "dusk" if (level_id == &"level_02" or is_final_level) else "day"
+	atmosphere.setup(self, theme)
+
+
 func _setup_ambient_music() -> void:
 	if ambient_music == null:
+		return
+
+	if AudioManager:
+		AudioManager.play_music(ambient_music, 0.8, ambient_volume_db)
 		return
 
 	if ambient_music is AudioStreamMP3:
@@ -368,7 +383,7 @@ func _setup_ambient_music() -> void:
 	if ambient_music_player == null:
 		ambient_music_player = AudioStreamPlayer.new()
 		ambient_music_player.name = "AmbientMusic"
-		ambient_music_player.bus = &"Master"
+		ambient_music_player.bus = &"Music"
 		ambient_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(ambient_music_player)
 

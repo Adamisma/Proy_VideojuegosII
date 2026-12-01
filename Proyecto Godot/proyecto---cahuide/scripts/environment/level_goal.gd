@@ -43,6 +43,8 @@ func _do_trigger_goal() -> void:
 	if is_reached:
 		return
 	is_reached = true
+	if AudioManager:
+		AudioManager.play_sfx_named(&"level_complete", 0.0, 0.0)
 	goal_reached.emit()
 
 	if GameState:

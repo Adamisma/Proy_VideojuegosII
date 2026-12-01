@@ -55,6 +55,7 @@ func reload_current(duration: float = 0.25) -> void:
 	tween_out.tween_property(fade_rect, "color:a", 1.0, duration)
 	await tween_out.finished
 
+	ProjectilePool.reset()
 	get_tree().reload_current_scene()
 	await get_tree().process_frame
 
@@ -73,6 +74,7 @@ func _perform_transition(scene_path: String, duration: float) -> void:
 	tween_out.tween_property(fade_rect, "color:a", 1.0, duration)
 	await tween_out.finished
 
+	ProjectilePool.reset()
 	var err := get_tree().change_scene_to_file(scene_path)
 	if err != OK:
 		push_error("SceneFlow: No se pudo cargar: " + scene_path)

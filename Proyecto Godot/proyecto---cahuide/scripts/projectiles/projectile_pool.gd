@@ -20,11 +20,13 @@ static func acquire(scene: PackedScene, parent: Node, spawn_pos: Vector2) -> Nod
 	var pool: Array = _pools[key]
 	var item: Node2D = null
 
-	# Buscar una instancia dormida en el pool
-	for inst in pool:
-		if is_instance_valid(inst) and not inst.visible and not inst.is_physics_processing():
+	# Limpiar referencias liberadas (tras cambios de escena) y buscar instancia dormida
+	for i in range(pool.size() - 1, -1, -1):
+		var inst = pool[i]
+		if not is_instance_valid(inst):
+			pool.remove_at(i)
+		elif item == null and not inst.visible and not inst.is_physics_processing():
 			item = inst
-			break
 
 	if item == null:
 		item = scene.instantiate() as Node2D

@@ -42,6 +42,8 @@ func _do_activate_checkpoint() -> void:
 	if is_active:
 		return
 	is_active = true
+	if AudioManager:
+		AudioManager.play_sfx_named(&"checkpoint", 0.02, -1.0)
 	_set_activated_visual(true)
 
 	var spawn_pos: Vector2 = spawn_point.global_position if spawn_point else global_position

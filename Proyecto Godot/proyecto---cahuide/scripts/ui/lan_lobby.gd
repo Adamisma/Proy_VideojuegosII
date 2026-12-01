@@ -80,13 +80,9 @@ func _ready() -> void:
 	btn_start.pressed.connect(_on_start_pressed)
 	btn_leave_room.pressed.connect(_on_leave_room_pressed)
 
-	# Soporte táctil directo para móviles
-	_make_touch_friendly(btn_host)
-	_make_touch_friendly(btn_join)
-	_make_touch_friendly(btn_back_menu)
-	_make_touch_friendly(btn_ready)
-	_make_touch_friendly(btn_start)
-	_make_touch_friendly(btn_leave_room)
+	# Soporte táctil directo para móviles y SFX de clic centralizados
+	for btn in [btn_host, btn_join, btn_back_menu, btn_ready, btn_start, btn_leave_room]:
+		UIHelpers.setup_button(btn)
 
 	if NetworkManager:
 		NetworkManager.lobby_updated.connect(_refresh_room_ui)
@@ -366,27 +362,3 @@ func _refresh_room_ui() -> void:
 			btn_start.text = "⚔️ Iniciar Partida LAN"
 
 	_updating_ui = false
-
-var _last_press_ticks: Dictionary = {}
-
-func _make_touch_friendly(btn: Button) -> void:
-	if btn == null:
-		return
-	# En PC de escritorio los botones operan nativamente con ratón/teclado.
-	# Evita dobles llamadas cuando emulate_touch_from_mouse está activo.
-	if not (OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")):
-		return
-
-	btn.pressed.connect(func() -> void:
-		_last_press_ticks[btn] = Time.get_ticks_msec()
-	)
-	btn.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventScreenTouch and not event.pressed:
-			var now := Time.get_ticks_msec()
-			var last: int = _last_press_ticks.get(btn, -99999)
-			if now - last > 300:
-				_last_press_ticks[btn] = now
-				if not btn.disabled and Rect2(Vector2.ZERO, btn.size).has_point(event.position):
-					btn.accept_event()
-					btn.pressed.emit()
-	)

@@ -52,6 +52,8 @@ func _rpc_pickup_powerup(picker_peer_id: int) -> void:
 	_play_pickup_effect()
 
 func _play_pickup_effect() -> void:
+	if AudioManager:
+		AudioManager.play_sfx_named(&"powerup_sol", 0.02, -1.0)
 	# Deshabilitar colisiones para evitar doble recogida
 	$CollisionShape2D.set_deferred("disabled", true)
 	

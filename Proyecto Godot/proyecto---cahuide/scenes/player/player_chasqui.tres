@@ -22,8 +22,10 @@
 [ext_resource type="Texture2D" uid="uid://b721pj1h4rsd2" path="res://assets/characters/player/Chasqui/Correr/2.png" id="20_xcrw0"]
 [ext_resource type="Texture2D" uid="uid://g488bsehi0me" path="res://assets/characters/player/Chasqui/Correr/3.png" id="21_oshng"]
 [ext_resource type="Texture2D" uid="uid://c8gkgp0xqftl1" path="res://assets/characters/player/Chasqui/Correr/4.png" id="22_f5o64"]
+[ext_resource type="Texture2D" uid="uid://dnunvhpvpqrdx" path="res://assets/characters/player/Chasqui/Transformacion/1.png" id="23_23a55"]
 [ext_resource type="Texture2D" uid="uid://h3v0xev3t0fu" path="res://assets/characters/player/Chasqui/Walk/1.png" id="23_v26yi"]
 [ext_resource type="Texture2D" uid="uid://c5i5g4yymim4b" path="res://assets/characters/player/Chasqui/Walk/2.png" id="24_0wfqb"]
+[ext_resource type="Texture2D" uid="uid://bripdrore1ar8" path="res://assets/characters/player/Chasqui/Transformacion/2.png" id="24_knden"]
 [ext_resource type="Texture2D" uid="uid://w5tcjkonw7rq" path="res://assets/characters/player/Chasqui/Walk/3.png" id="25_qn5be"]
 
 [resource]
@@ -129,6 +131,20 @@ animations = [{
 "loop": true,
 "name": &"run",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_3rsya")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_23a55")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_knden")
+}],
+"loop": true,
+"name": &"transform",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,

@@ -56,6 +56,8 @@ func _apply_hazard_damage(body: Node2D) -> void:
 
 	var applied_damage: int = enemy_damage if body is Enemy else damage
 	var impulse := Vector2(dir_x * knockback_x, knockback_up)
+	if AudioManager:
+		AudioManager.play_sfx_named(&"hazard_hit", 0.08, -2.5)
 	body.take_direct_damage(applied_damage, impulse)
 
 func _on_area_entered(area: Area2D) -> void:
@@ -86,4 +88,6 @@ func _on_area_entered(area: Area2D) -> void:
 	var is_enemy := (owner_node is Enemy or hurtbox.is_enemy_hurtbox)
 	var applied_damage: int = enemy_damage if is_enemy else damage
 	var impulse := Vector2(dir_x * knockback_x, knockback_up)
+	if AudioManager:
+		AudioManager.play_sfx_named(&"hazard_hit", 0.08, -2.5)
 	hurtbox.take_damage(applied_damage, impulse)
