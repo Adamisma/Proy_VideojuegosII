@@ -108,7 +108,8 @@ sources/0 = SubResource("TileSetAtlasSource_inca")
 script = ExtResource("1_ies7a")
 level_id = &"level_02"
 level_objective = "🌄 Misión: Defiende los Baluartes Superiores y asegura el Bastión Sagrado"
-is_final_level = true
+next_level_path = "res://scenes/levels/level_03.tscn"
+is_final_level = false
 ambient_music = ExtResource("25_bgm_lvl2")
 ambient_volume_db = -15.0
 

@@ -1,0 +1,45 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/crumbling_platform.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(118, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_detect"]
+size = Vector2(114, 12)
+
+[node name="CrumblingPlatform" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="StoneBase" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.50, 0.42, 0.35, 1)
+polygon = PackedVector2Array(-59, -12, 59, -12, 56, 12, -56, 12)
+
+[node name="CrackLine1" type="Line2D" parent="VisualRoot"]
+points = PackedVector2Array(-24, -12, -16, -2, -22, 10)
+width = 2.2
+default_color = Color(0.18, 0.13, 0.10, 0.9)
+
+[node name="CrackLine2" type="Line2D" parent="VisualRoot"]
+points = PackedVector2Array(18, -12, 12, 1, 20, 11)
+width = 2.2
+default_color = Color(0.18, 0.13, 0.10, 0.9)
+
+[node name="TopTrim" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.72, 0.56, 0.36, 0.8)
+polygon = PackedVector2Array(-59, -12, 59, -12, 59, -8, -59, -8)
+
+[node name="StepDetector" type="Area2D" parent="."]
+position = Vector2(0, -16)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StepDetector"]
+shape = SubResource("RectangleShape2D_detect")

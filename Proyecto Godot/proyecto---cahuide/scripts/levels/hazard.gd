@@ -17,6 +17,8 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 func _physics_process(_delta: float) -> void:
+	if not monitoring:
+		return
 	for body in get_overlapping_bodies():
 		_apply_hazard_damage(body)
 

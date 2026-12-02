@@ -199,6 +199,39 @@ func _setup_level_goal() -> void:
 	if goal:
 		if not goal.goal_reached.is_connected(_on_goal_reached):
 			goal.goal_reached.connect(_on_goal_reached)
+		if not goal.goal_locked_touched.is_connected(_on_goal_locked_touched):
+			goal.goal_locked_touched.connect(_on_goal_locked_touched)
+		if not goal.goal_unlocked.is_connected(_on_goal_unlocked):
+			goal.goal_unlocked.connect(_on_goal_unlocked)
+
+	# Conectar todos los sellos de activación del nivel al objetivo final
+	for node in get_tree().get_nodes_in_group("activation_seals"):
+		if node is ActivationSeal:
+			var seal := node as ActivationSeal
+			if not seal.seal_activated.is_connected(_on_activation_seal_activated):
+				seal.seal_activated.connect(_on_activation_seal_activated)
+
+
+func _on_activation_seal_activated(seal_id: StringName, seal_name: String) -> void:
+	if goal:
+		goal.register_seal_activation(seal_id)
+	var ui_ctrl := ui_controller if ui_controller else (get_node_or_null("UIController") as UIController)
+	if ui_ctrl and goal and goal.required_seals > 0:
+		var count := goal.get_activated_seal_count()
+		if count < goal.required_seals:
+			ui_ctrl.show_toast("☀️ Sello %d/%d activado: %s" % [count, goal.required_seals, seal_name], Color(1.0, 0.88, 0.35))
+
+
+func _on_goal_unlocked() -> void:
+	var ui_ctrl := ui_controller if ui_controller else (get_node_or_null("UIController") as UIController)
+	if ui_ctrl:
+		ui_ctrl.show_toast("🔓 ¡Sellos completos! El Santuario Final está desbloqueado", Color(0.4, 1.0, 0.65))
+
+
+func _on_goal_locked_touched(current_seals: int, req_seals: int) -> void:
+	var ui_ctrl := ui_controller if ui_controller else (get_node_or_null("UIController") as UIController)
+	if ui_ctrl:
+		ui_ctrl.show_toast("🔒 Activa los %d Sellos Solares (%d/%d) para abrir el final" % [req_seals, current_seals, req_seals], Color(0.75, 0.90, 1.0))
 
 
 func _process(delta: float) -> void:
@@ -365,7 +398,11 @@ func _setup_ambient_life() -> void:
 	var atmosphere := AmbientAtmosphere.new()
 	atmosphere.name = "AmbientAtmosphere"
 	add_child(atmosphere)
-	var theme := "dusk" if (level_id == &"level_02" or is_final_level) else "day"
+	var theme := "day"
+	if level_id == &"level_03":
+		theme = "interior"
+	elif level_id == &"level_02" or is_final_level:
+		theme = "dusk"
 	atmosphere.setup(self, theme)
 
 

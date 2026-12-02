@@ -98,6 +98,10 @@ const MAPS: Dictionary = {
 	"level_02": {
 		"name": "Nivel 2 - Fortaleza",
 		"level_id": &"level_02"
+	},
+	"level_03": {
+		"name": "Nivel 3 - Interior Sacsayhuamán",
+		"level_id": &"level_03"
 	}
 }
 

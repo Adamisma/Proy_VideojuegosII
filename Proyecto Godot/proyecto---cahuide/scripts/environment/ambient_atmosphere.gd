@@ -18,7 +18,8 @@ var _torch_glows: Array[Dictionary] = []
 
 func setup(level_node: Node2D, theme_name: String = "day") -> void:
 	_theme_name = theme_name
-	_setup_parallax_birds(level_node)
+	if _theme_name != "interior":
+		_setup_parallax_birds(level_node)
 	_setup_breeze_particles(level_node)
 	_setup_scenery_life(level_node)
 
@@ -93,25 +94,30 @@ func _setup_breeze_particles(level_node: Node2D) -> void:
 	motes.color_ramp = mote_grad
 	breeze_layer.add_child(motes)
 
-	# 2. Hojas / briznas ligeras arrastradas por el viento andino
+	# 2. Hojas / briznas (en exteriores) o brasas pétreas suaves (en interiores)
 	var leaves := CPUParticles2D.new()
 	leaves.name = "WindLeaves"
-	leaves.position = Vector2(700.0, 180.0)
-	leaves.amount = 10
-	leaves.lifetime = 7.5
+	leaves.position = Vector2(700.0, 260.0 if _theme_name == "interior" else 180.0)
+	leaves.amount = 12 if _theme_name == "interior" else 10
+	leaves.lifetime = 6.5 if _theme_name == "interior" else 7.5
 	leaves.preprocess = 4.0
 	leaves.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	leaves.emission_rect_extents = Vector2(700.0, 160.0)
-	leaves.direction = Vector2(1.0, 0.28)
-	leaves.spread = 16.0
-	leaves.gravity = Vector2(4.0, 10.0)
-	leaves.initial_velocity_min = 34.0
-	leaves.initial_velocity_max = 58.0
+	leaves.emission_rect_extents = Vector2(700.0, 200.0 if _theme_name == "interior" else 160.0)
+	leaves.direction = Vector2(0.25, -0.8) if _theme_name == "interior" else Vector2(1.0, 0.28)
+	leaves.spread = 28.0 if _theme_name == "interior" else 16.0
+	leaves.gravity = Vector2(0.0, -8.0) if _theme_name == "interior" else Vector2(4.0, 10.0)
+	leaves.initial_velocity_min = 10.0 if _theme_name == "interior" else 34.0
+	leaves.initial_velocity_max = 24.0 if _theme_name == "interior" else 58.0
 	leaves.angular_velocity_min = -90.0
 	leaves.angular_velocity_max = 90.0
-	leaves.scale_amount_min = 2.6
-	leaves.scale_amount_max = 4.6
-	leaves.color = Color(0.76, 0.52, 0.24, 0.55) if _theme_name == "dusk" else Color(0.45, 0.68, 0.32, 0.55)
+	leaves.scale_amount_min = 1.8 if _theme_name == "interior" else 2.6
+	leaves.scale_amount_max = 3.2 if _theme_name == "interior" else 4.6
+	if _theme_name == "interior":
+		leaves.color = Color(1.0, 0.65, 0.25, 0.45)
+	elif _theme_name == "dusk":
+		leaves.color = Color(0.76, 0.52, 0.24, 0.55)
+	else:
+		leaves.color = Color(0.45, 0.68, 0.32, 0.55)
 	breeze_layer.add_child(leaves)
 
 	parallax.add_child(breeze_layer)

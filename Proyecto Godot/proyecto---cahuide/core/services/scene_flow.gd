@@ -7,7 +7,8 @@ extends Node
 
 const LEVELS: Dictionary = {
 	&"level_01": "res://scenes/levels/level_01.tscn",
-	&"level_02": "res://scenes/levels/level_02.tscn"
+	&"level_02": "res://scenes/levels/level_02.tscn",
+	&"level_03": "res://scenes/levels/level_03.tscn"
 }
 
 var is_changing_scene: bool = false

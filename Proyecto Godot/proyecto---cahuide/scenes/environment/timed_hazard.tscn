@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/timed_hazard.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c5wughuk537nr" path="res://scenes/environment/hazard.tscn" id="2_hazard"]
+
+[node name="TimedHazard" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="BasePlate" type="Polygon2D" parent="."]
+position = Vector2(0, 18)
+color = Color(0.28, 0.24, 0.20, 1)
+polygon = PackedVector2Array(-34, -4, 34, -4, 34, 6, -34, 6)
+
+[node name="Hazard" parent="." instance=ExtResource("2_hazard")]
