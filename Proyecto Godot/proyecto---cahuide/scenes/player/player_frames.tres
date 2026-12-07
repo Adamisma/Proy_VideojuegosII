@@ -27,9 +27,14 @@
 [ext_resource type="Texture2D" uid="uid://8qkdj8yb3gkb" path="res://assets/characters/player/Default/Walk/3.png" id="25_rt54j"]
 [ext_resource type="Texture2D" uid="uid://c4y8x1lnsjy3h" path="res://assets/characters/player/Default/Transformación/1.png" id="26_t1"]
 [ext_resource type="Texture2D" uid="uid://d2ms80vg2c1tn" path="res://assets/characters/player/Default/Transformación/2.png" id="27_t2"]
+[ext_resource type="Texture2D" uid="uid://dvjlbkg6ieerp" path="res://assets/characters/player/Default/Victory/1.png" id="28_ohmel"]
 [ext_resource type="Texture2D" uid="uid://cibr26pes67l0" path="res://assets/characters/player/Default/Transformación/3.png" id="28_t3"]
+[ext_resource type="Texture2D" uid="uid://bhmyvtoihbay2" path="res://assets/characters/player/Default/Victory/3.png" id="29_i3ujo"]
 [ext_resource type="Texture2D" uid="uid://b7f3gmokpxb4k" path="res://assets/characters/player/Default/Transformación/4.png" id="29_t4"]
+[ext_resource type="Texture2D" uid="uid://cncxt6ri441ui" path="res://assets/characters/player/Default/Victory/4.png" id="30_f55ek"]
 [ext_resource type="Texture2D" uid="uid://b0ind8qhk75eg" path="res://assets/characters/player/Default/Transformación/5.png" id="30_t5"]
+[ext_resource type="Texture2D" uid="uid://d1xbjs3gp21nm" path="res://assets/characters/player/Default/Victory/2.png" id="31_ggaix"]
+[ext_resource type="Texture2D" uid="uid://b15gkgxbt2li" path="res://assets/characters/player/Default/Victory/5.png" id="32_70ivt"]
 
 [resource]
 animations = [{
@@ -193,6 +198,26 @@ animations = [{
 }],
 "loop": false,
 "name": &"transformacion",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("28_ohmel")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_i3ujo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_f55ek")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_ggaix")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_70ivt")
+}],
+"loop": false,
+"name": &"victory",
 "speed": 5.0
 }, {
 "frames": [{

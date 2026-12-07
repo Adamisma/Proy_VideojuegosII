@@ -25,6 +25,9 @@
 [ext_resource type="PackedScene" uid="uid://b7q84nxiuvemp" path="res://scenes/environment/power_up_sol.tscn" id="19_powerup_sol"]
 [ext_resource type="Texture2D" uid="uid://c3rpitlt1idw7" path="res://assets/tiles/tileset_pasto.png" id="20_tileset_pasto"]
 [ext_resource type="AudioStream" uid="uid://b3a4yp0em1x8b" path="res://assets/sounds/ambiental/lvl1.mp3" id="21_bgm_lvl1"]
+[ext_resource type="PackedScene" path="res://scenes/environment/activation_seal.tscn" id="22_seal"]
+[ext_resource type="Texture2D" uid="uid://ndi7ccr6mx01" path="res://assets/environment/Puma.png" id="23_puma"]
+[ext_resource type="Texture2D" uid="uid://8ijufstaj2pj" path="res://assets/environment/Alpaca.png" id="24_alpaca"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(4400, 76)
@@ -106,7 +109,7 @@ sources/0 = SubResource("TileSetAtlasSource_inca")
 
 [node name="Level_01" type="Node2D" unique_id=15217208]
 script = ExtResource("1_level_script")
-level_objective = "🌅 Misión: Atraviesa Sacsayhuamán y recupera la Reliquia Ancestral"
+level_objective = "🌅 Misión: Activa los Altares del Puma y la Alpaca y alcanza el Trofeo Sagrado"
 next_level_path = "res://scenes/levels/level_02.tscn"
 ambient_music = ExtResource("21_bgm_lvl1")
 ambient_volume_db = -15.0
@@ -364,8 +367,23 @@ position = Vector2(3828, 606)
 position = Vector2(2720, 564)
 checkpoint_id = &"cp_terraza"
 
+[node name="ActivationSeals" type="Node2D" parent="." unique_id=1953973502]
+
+[node name="ActivationSeal_Puma" parent="ActivationSeals" unique_id=1015519234 instance=ExtResource("22_seal")]
+position = Vector2(1782, 608)
+seal_id = &"seal_lvl1_puma"
+seal_display_name = "Altar del Puma"
+seal_texture = ExtResource("23_puma")
+
+[node name="ActivationSeal_Alpaca" parent="ActivationSeals" unique_id=401263686 instance=ExtResource("22_seal")]
+position = Vector2(3173, 618)
+seal_id = &"seal_lvl1_alpaca"
+seal_display_name = "Altar de la Alpaca"
+seal_texture = ExtResource("24_alpaca")
+
 [node name="LevelGoal" parent="." unique_id=1405506591 instance=ExtResource("4_goal")]
 position = Vector2(4069, 344)
 scale = Vector2(0.6, 0.6)
+required_seals = 2
 
 [node name="UIController" parent="." unique_id=1579635593 instance=ExtResource("4_uic")]

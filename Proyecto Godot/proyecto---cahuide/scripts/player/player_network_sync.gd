@@ -6,7 +6,7 @@ extends RefCounted
 ## ====================================================================
 
 const NET_ANIM_NAMES: PackedStringArray = [
-	"idle", "walk", "run", "jump", "attack", "hurt", "dead", "transform", "detransform"
+	"idle", "walk", "run", "jump", "attack", "hurt", "dead", "transform", "detransform", "victory"
 ]
 const NET_SYNC_INTERVAL: float = 0.04 # 25 Hz ligero para baja latencia LAN
 

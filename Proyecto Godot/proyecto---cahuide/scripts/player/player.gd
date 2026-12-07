@@ -95,6 +95,8 @@ var is_jumping: bool = false
 var jump_hold_timer: float = 0.0
 var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
+var _dash_phase_grace: float = 0.0
+var _dash_phased_enemies: Array[Node] = []
 var attack_timer: float = 0.0
 var shoot_timer: float = 0.0
 var ghost_trail_timer: float = 0.0
@@ -104,6 +106,7 @@ var is_attacking: bool = false
 var is_invulnerable: bool = false
 var is_dead: bool = false
 var is_transforming: bool = false
+var is_victory: bool = false
 var was_on_floor: bool = false
 var facing_direction: float = 1.0 # 1 derecha, -1 izquierda
 
@@ -162,6 +165,8 @@ func get_current_weapon_name() -> String:
 
 func _ready() -> void:
 	add_to_group("player")
+	# Colisión física con enemigos (Layer 3), manteniendo libre el paso entre jugadores LAN (Layer 2)
+	set_collision_mask_value(3, true)
 	_base_max_speed = max_speed
 	_base_melee_damage = melee_damage
 	health = max_health
@@ -211,6 +216,14 @@ func _physics_process(delta: float) -> void:
 
 	if is_transforming:
 		velocity = Vector2.ZERO
+		stop_footsteps()
+		_net_sync.send_state(delta)
+		return
+
+	if is_victory:
+		velocity.x = 0.0
+		_apply_gravity(delta)
+		move_and_slide()
 		stop_footsteps()
 		_net_sync.send_state(delta)
 		return
@@ -303,6 +316,13 @@ func trigger_haptic(ms: int) -> void:
 
 
 func _try_jump() -> void:
+	# Bajar a través de plataformas atravesables (one-way) con Abajo + Saltar
+	if jump_buffer_timer > 0.0 and is_on_floor() and Input.is_action_pressed("move_down"):
+		position.y += 6.0
+		jump_buffer_timer = 0.0
+		coyote_timer = 0.0
+		return
+
 	if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
 		velocity.y = jump_velocity
 		jump_buffer_timer = 0.0
@@ -368,6 +388,7 @@ func _try_start_dash() -> void:
 		is_dashing = true
 		dash_timer = dash_duration
 		dash_cooldown_timer = dash_cooldown
+		_enable_dash_enemy_passthrough()
 		trigger_haptic(25)
 		if AudioManager:
 			AudioManager.play_sfx_named(&"dash", 0.08, -1.5)
@@ -376,6 +397,10 @@ func _try_start_dash() -> void:
 func _update_dash(delta: float) -> void:
 	dash_cooldown_timer = max(0.0, dash_cooldown_timer - delta)
 	if not is_dashing:
+		if _dash_phase_grace > 0.0:
+			_dash_phase_grace -= delta
+			if _dash_phase_grace <= 0.0:
+				_disable_dash_enemy_passthrough()
 		return
 
 	dash_timer -= delta
@@ -384,6 +409,26 @@ func _update_dash(delta: float) -> void:
 
 	if dash_timer <= 0.0:
 		is_dashing = false
+		# Breve ventana de gracia para terminar de salir si quedó superpuesto con un enemigo
+		_dash_phase_grace = 0.12
+
+
+func _enable_dash_enemy_passthrough() -> void:
+	_dash_phase_grace = 0.0
+	set_collision_mask_value(3, false)
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(node) and node is PhysicsBody2D:
+			add_collision_exception_with(node)
+			if not _dash_phased_enemies.has(node):
+				_dash_phased_enemies.append(node)
+
+
+func _disable_dash_enemy_passthrough() -> void:
+	set_collision_mask_value(3, true)
+	for node in _dash_phased_enemies:
+		if is_instance_valid(node) and node is PhysicsBody2D:
+			remove_collision_exception_with(node)
+	_dash_phased_enemies.clear()
 
 
 func process_dash_ghost_trail(delta: float) -> void:
@@ -560,6 +605,7 @@ func respawn_at(new_position: Vector2) -> void:
 	is_dead = false
 	is_attacking = false
 	is_invulnerable = false
+	is_victory = false
 	stop_footsteps()
 	_sol_powerup.reset_on_respawn()
 	health = max_health
@@ -580,7 +626,7 @@ func respawn_at(new_position: Vector2) -> void:
 # ANIMACIONES
 # ====================================================================
 func _update_animations() -> void:
-	if is_dead or is_attacking or is_transforming or animated_sprite == null:
+	if is_dead or is_attacking or is_transforming or is_victory or animated_sprite == null:
 		return
 
 	if not is_on_floor():
@@ -600,6 +646,100 @@ func _update_animations() -> void:
 func _on_animation_finished() -> void:
 	if animated_sprite and (animated_sprite.animation == "attack" or animated_sprite.animation == "hurt"):
 		is_attacking = false
+
+
+func play_victory_animation() -> void:
+	if is_dead or is_victory:
+		return
+	is_victory = true
+	is_dashing = false
+	is_attacking = false
+	velocity.x = 0.0
+	stop_footsteps()
+	if melee_hitbox:
+		melee_hitbox.monitoring = false
+
+	_spawn_victory_solar_aura()
+
+	if animated_sprite:
+		var sf := animated_sprite.sprite_frames
+		if sf and not sf.has_animation("victory") and normal_frames and normal_frames.has_animation("victory"):
+			animated_sprite.sprite_frames = normal_frames
+			sf = normal_frames
+		if sf and sf.has_animation("victory"):
+			animated_sprite.play("victory")
+			if sf.get_animation_loop("victory"):
+				await get_tree().create_timer(1.25).timeout
+			else:
+				await animated_sprite.animation_finished
+			return
+
+	await get_tree().create_timer(0.8).timeout
+
+
+func _spawn_victory_solar_aura() -> void:
+	if get_node_or_null("VictorySolarAura") != null:
+		return
+
+	var aura_root := Node2D.new()
+	aura_root.name = "VictorySolarAura"
+	aura_root.z_index = -1
+	add_child(aura_root)
+
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+	# Haz vertical de luz solar descendente
+	var beam := Polygon2D.new()
+	beam.material = add_mat
+	beam.color = Color(1.0, 0.90, 0.30, 0.28)
+	beam.polygon = PackedVector2Array([-44, 48, 44, 48, 22, -260, -22, -260])
+	aura_root.add_child(beam)
+
+	# Textura radial solar dorada
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([
+		Color(1.0, 0.98, 0.65, 1.0),
+		Color(1.0, 0.82, 0.20, 0.55),
+		Color(1.0, 0.60, 0.05, 0.0),
+	])
+	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 160
+	tex.height = 160
+
+	# Aura radial pulsante en mezcla aditiva
+	var halo := Sprite2D.new()
+	halo.position = Vector2(0, -6)
+	halo.texture = tex
+	halo.material = add_mat
+	halo.scale = Vector2(0.2, 0.2)
+	halo.modulate = Color(1.0, 0.92, 0.35, 0.85)
+	aura_root.add_child(halo)
+
+	var grow := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	grow.tween_property(halo, "scale", Vector2(1.45, 1.45), 0.38)
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(halo, "modulate:a", 0.55, 0.6).set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(halo, "modulate:a", 0.95, 0.6).set_trans(Tween.TRANS_SINE)
+
+	# Luz real solar PointLight2D iluminando el Santuario alrededor
+	var light := PointLight2D.new()
+	light.position = Vector2(0, -10)
+	light.texture = tex
+	light.texture_scale = 3.2
+	light.energy = 1.45
+	light.color = Color(1.0, 0.90, 0.32, 1.0)
+	aura_root.add_child(light)
+
+	if solar_sparks:
+		solar_sparks.emitting = true
+	if animated_sprite:
+		animated_sprite.modulate = Color(1.22, 1.15, 0.85, 1.0)
 
 
 # ====================================================================

@@ -22,6 +22,8 @@ func setup(level_node: Node2D, theme_name: String = "day") -> void:
 		_setup_parallax_birds(level_node)
 	_setup_breeze_particles(level_node)
 	_setup_scenery_life(level_node)
+	if _theme_name == "interior":
+		_setup_interior_lighting(level_node)
 
 
 func _setup_parallax_birds(level_node: Node2D) -> void:
@@ -179,6 +181,21 @@ func _attach_torch_flame(torch: Sprite2D, glow_tex: Texture2D) -> void:
 		"phase": torch.position.x * 0.07,
 	})
 
+	# En niveles interiores, añadir luz real PointLight2D cálida parpadeante
+	if _theme_name == "interior" and torch.get_node_or_null("TorchPointLight") == null:
+		var light := PointLight2D.new()
+		light.name = "TorchPointLight"
+		light.position = Vector2(0.0, flame_y)
+		light.texture = glow_tex
+		light.texture_scale = 3.8
+		light.energy = 1.15
+		light.color = Color(1.0, 0.68, 0.28, 1.0)
+		torch.add_child(light)
+		_torch_glows.append({
+			"light": light,
+			"phase": torch.position.x * 0.07,
+		})
+
 	# Partículas de fuego y chispas ascendentes
 	var flame := CPUParticles2D.new()
 	flame.name = "TorchFlameFX"
@@ -236,11 +253,59 @@ func _process(delta: float) -> void:
 			var wave := sin(_time * float(item["speed"]) + float(item["phase"]))
 			spr.rotation = float(item["base_rot"]) + wave * float(item["amp"])
 
-	# Parpadeo cálido en halos de antorcha
+	# Parpadeo cálido en halos y luces PointLight2D de antorchas
 	for item in _torch_glows:
-		var glow: Sprite2D = item["node"]
-		if is_instance_valid(glow):
-			var p := float(item["phase"])
-			var flicker := 0.88 + 0.14 * sin(_time * 11.0 + p) + 0.08 * sin(_time * 19.3 + p * 1.7)
-			glow.scale = Vector2(1.35 * flicker, 1.35 * flicker)
-			glow.modulate.a = clampf(0.38 * flicker, 0.25, 0.58)
+		var p := float(item["phase"])
+		var flicker := 0.88 + 0.14 * sin(_time * 11.0 + p) + 0.08 * sin(_time * 19.3 + p * 1.7)
+		if item.has("node"):
+			var glow: Sprite2D = item["node"]
+			if is_instance_valid(glow):
+				glow.scale = Vector2(1.35 * flicker, 1.35 * flicker)
+				glow.modulate.a = clampf(0.38 * flicker, 0.25, 0.58)
+		elif item.has("light"):
+			var light: PointLight2D = item["light"]
+			if is_instance_valid(light):
+				light.energy = 1.12 * flicker
+
+
+func _setup_interior_lighting(level_node: Node2D) -> void:
+	if level_node.get_node_or_null("InteriorModulate") == null:
+		var mod := CanvasModulate.new()
+		mod.name = "InteriorModulate"
+		mod.color = Color(0.68, 0.62, 0.58, 1.0)
+		level_node.add_child(mod)
+
+	var light_tex := _create_radial_glow_texture()
+
+	# Luz sutil alrededor de los Sellos Solares
+	for node in level_node.get_tree().get_nodes_in_group("activation_seals"):
+		if node is Node2D and node.get_node_or_null("SealLight") == null:
+			var sl := PointLight2D.new()
+			sl.name = "SealLight"
+			sl.texture = light_tex
+			sl.texture_scale = 3.2
+			sl.energy = 0.95
+			sl.color = Color(0.65, 0.88, 1.0, 1.0)
+			node.add_child(sl)
+
+	# Luz dorada sobre la Medalla Final
+	var goal_node := level_node.get_node_or_null("LevelGoal") as Node2D
+	if goal_node and goal_node.get_node_or_null("GoalLight") == null:
+		var gl := PointLight2D.new()
+		gl.name = "GoalLight"
+		gl.texture = light_tex
+		gl.texture_scale = 4.2
+		gl.energy = 1.25
+		gl.color = Color(1.0, 0.88, 0.35, 1.0)
+		goal_node.add_child(gl)
+
+	# Aura sutil de visibilidad alrededor de cada jugador
+	for p in level_node.get_tree().get_nodes_in_group("player"):
+		if p is Node2D and p.get_node_or_null("PlayerLanternLight") == null:
+			var pl := PointLight2D.new()
+			pl.name = "PlayerLanternLight"
+			pl.texture = light_tex
+			pl.texture_scale = 2.9
+			pl.energy = 0.55
+			pl.color = Color(1.0, 0.94, 0.82, 1.0)
+			p.add_child(pl)

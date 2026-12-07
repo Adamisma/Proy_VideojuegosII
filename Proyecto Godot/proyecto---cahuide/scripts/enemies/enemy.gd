@@ -78,6 +78,8 @@ func _play_sfx_nearby(sfx_name: StringName, pitch_variance: float = 0.08, volume
 
 func _ready() -> void:
 	add_to_group("enemies")
+	# Colisión física con el jugador (Layer 2); el Dash del jugador añade excepción temporal para atravesar
+	set_collision_mask_value(2, true)
 
 	# Aplicar multiplicadores de dificultad si estamos en partida LAN
 	if NetworkManager and NetworkManager.is_multiplayer_active():

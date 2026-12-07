@@ -1,0 +1,86 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sanctuary_boss.gd" id="1_boss"]
+[ext_resource type="SpriteFrames" uid="uid://t2qilgv4bum8" path="res://scenes/enemies/soldado_frames.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://cyqkxxhk7nn4o" path="res://scripts/combat/hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" uid="uid://bxac8uhl7g8wu" path="res://scripts/combat/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" uid="uid://5eg2fxlrp74h" path="res://scripts/enemies/enemy_state_machine.gd" id="5_fsm"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_boss"]
+radius = 28.0
+height = 108.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(72, 86)
+
+[node name="SanctuaryBoss" type="CharacterBody2D" groups=["enemies", "bosses"]]
+collision_layer = 4
+script = ExtResource("1_boss")
+enemy_name = "Juan Pizarro"
+max_health = 340
+damage = 2
+score_value = 500
+patrol_speed = 90.0
+chase_speed = 190.0
+is_ranged = true
+projectile_speed = 420.0
+ranged_damage = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -14)
+scale = Vector2(0.96, 0.96)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("CapsuleShape2D_boss")
+
+[node name="Hitbox" type="Area2D" parent="."]
+position = Vector2(-36, -4)
+collision_layer = 32
+collision_mask = 64
+monitoring = false
+script = ExtResource("3_hitbox")
+damage = 2
+is_enemy_hitbox = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("RectangleShape2D_hit")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("4_hurtbox")
+is_enemy_hurtbox = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -2)
+shape = SubResource("CapsuleShape2D_boss")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("5_fsm")
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+visible = false
+offset_left = -35.0
+offset_top = -70.0
+offset_right = 35.0
+offset_bottom = -60.0
+show_percentage = false
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="AttackArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="FloorDetector" type="RayCast2D" parent="."]
+position = Vector2(-30, 30)
+target_position = Vector2(0, 30)
+
+[node name="WallDetector" type="RayCast2D" parent="."]
+target_position = Vector2(-42, 0)

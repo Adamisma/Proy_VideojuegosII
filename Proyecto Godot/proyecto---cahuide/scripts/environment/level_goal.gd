@@ -13,11 +13,13 @@ signal goal_unlocked
 @export var next_level_id: StringName = &""
 @export var bonus_score: int = 500
 @export var required_seals: int = 0
+@export var require_boss_defeated: bool = false
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
 @onready var glow_node: ColorRect = get_node_or_null("Glow")
 var is_reached: bool = false
 var _activated_seals: Dictionary = {}
+var _boss_defeated: bool = false
 var _lock_label: Label = null
 var _locked_hint_cooldown_ms: int = 0
 
@@ -31,13 +33,41 @@ func _ready() -> void:
 		tween.tween_property(sprite, "position:y", -8.0, 0.9).set_trans(Tween.TRANS_SINE)
 		tween.tween_property(sprite, "position:y", 4.0, 0.9).set_trans(Tween.TRANS_SINE)
 
-	if required_seals > 0:
+	if required_seals > 0 or require_boss_defeated:
 		_ensure_lock_label()
 		_update_lock_visuals()
 
+	# Si requiere derrotar al Minijefe, la medalla permanece oculta e inactiva hasta vencerlo
+	if require_boss_defeated and not _boss_defeated:
+		visible = false
+		set_deferred("monitoring", false)
+		set_deferred("monitorable", false)
+
 
 func is_unlocked() -> bool:
-	return _activated_seals.size() >= required_seals
+	var seals_ok := _activated_seals.size() >= required_seals
+	var boss_ok := (not require_boss_defeated) or _boss_defeated
+	return seals_ok and boss_ok
+
+
+func notify_boss_defeated() -> void:
+	if _boss_defeated:
+		return
+	_boss_defeated = true
+	visible = true
+	set_deferred("monitoring", true)
+	set_deferred("monitorable", true)
+	_update_lock_visuals()
+
+	# Efecto triunfal de aparición de la última medalla
+	var target_scale := scale
+	scale = Vector2(0.05, 0.05)
+	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", target_scale, 0.55)
+	if AudioManager:
+		AudioManager.play_sfx_named(&"powerup_sol", 0.02, 0.0)
+	if is_unlocked():
+		goal_unlocked.emit()
 
 
 func get_activated_seal_count() -> int:

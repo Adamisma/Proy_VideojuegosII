@@ -1,11 +1,11 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene format=3 uid="uid://okqa4cwgkmyp"]
 
-[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/fondo_principal2.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://assets/environment/inca_wall_carved.png" id="3_wall"]
-[ext_resource type="Texture2D" path="res://assets/environment/inca_torch.png" id="4_torch"]
-[ext_resource type="Texture2D" path="res://assets/environment/inca_banner.png" id="5_banner"]
-[ext_resource type="Texture2D" path="res://assets/environment/BARRIL.png" id="6_barrel"]
+[ext_resource type="Script" uid="uid://b1lfwhgurqok6" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/escenario_lvl3.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://c05vqnmjxx4hi" path="res://assets/environment/inca_wall_carved.png" id="3_wall"]
+[ext_resource type="Texture2D" uid="uid://bpptc0lygoowy" path="res://assets/environment/inca_torch.png" id="4_torch"]
+[ext_resource type="Texture2D" uid="uid://b3wbev21rlw7i" path="res://assets/environment/inca_banner.png" id="5_banner"]
+[ext_resource type="Texture2D" uid="uid://et3qjeqmc4ql" path="res://assets/environment/BARRIL.png" id="6_barrel"]
 [ext_resource type="PackedScene" uid="uid://c73f8jejiqg5t" path="res://scenes/player/player.tscn" id="7_player"]
 [ext_resource type="PackedScene" uid="uid://c5wughuk537nr" path="res://scenes/environment/hazard.tscn" id="8_hazard"]
 [ext_resource type="PackedScene" path="res://scenes/environment/moving_platform.tscn" id="9_moving"]
@@ -13,20 +13,31 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/timed_hazard.tscn" id="11_timed_hazard"]
 [ext_resource type="PackedScene" path="res://scenes/environment/activation_seal.tscn" id="12_seal"]
 [ext_resource type="PackedScene" path="res://scenes/environment/checkpoint.tscn" id="13_checkpoint"]
-[ext_resource type="PackedScene" uid="uid://cah_level_goal_scn" path="res://scenes/environment/level_goal.tscn" id="14_goal"]
+[ext_resource type="PackedScene" path="res://scenes/environment/level_goal.tscn" id="14_goal"]
 [ext_resource type="PackedScene" uid="uid://cvplh7rg30cf6" path="res://scenes/environment/relic.tscn" id="15_relic"]
 [ext_resource type="PackedScene" uid="uid://b7q84nxiuvemp" path="res://scenes/environment/power_up_sol.tscn" id="16_powerup"]
 [ext_resource type="PackedScene" path="res://ui/ui_controller.tscn" id="17_ui"]
-[ext_resource type="AudioStream" uid="uid://tamgrfsqh1ft" path="res://assets/sounds/ambiental/lvl2.mp3" id="18_bgm"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ambiental/lvl3.mp3" id="18_bgm"]
+[ext_resource type="Texture2D" uid="uid://pp8ti34xtbaf" path="res://assets/environment/stone_masonry_block.png" id="19_stone"]
+[ext_resource type="PackedScene" uid="uid://yeaboep172mi" path="res://scenes/enemies/enemy_melee.tscn" id="20_soldado"]
+[ext_resource type="PackedScene" uid="uid://bn0sjcnrrpdj3" path="res://scenes/enemies/enemy_ranged.tscn" id="21_ballestero"]
+[ext_resource type="PackedScene" path="res://scenes/environment/dart_trap.tscn" id="22_dart_trap"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sanctuary_boss.tscn" id="23_boss"]
 
-[sub_resource type="RectangleShape2D" id="Rect_floor"]
-size = Vector2(4400, 76)
+[sub_resource type="RectangleShape2D" id="Rect_floor_1"]
+size = Vector2(1414, 76)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_2"]
+size = Vector2(1650, 76)
+
+[sub_resource type="RectangleShape2D" id="Rect_floor_3"]
+size = Vector2(1284, 76)
 
 [sub_resource type="RectangleShape2D" id="Rect_ceiling"]
-size = Vector2(4400, 32)
+size = Vector2(6900, 32)
 
 [sub_resource type="RectangleShape2D" id="Rect_wall"]
-size = Vector2(64, 900)
+size = Vector2(64, 960)
 
 [sub_resource type="RectangleShape2D" id="Rect_p180"]
 size = Vector2(180, 28)
@@ -34,519 +45,721 @@ size = Vector2(180, 28)
 [sub_resource type="RectangleShape2D" id="Rect_p240"]
 size = Vector2(240, 32)
 
-[sub_resource type="RectangleShape2D" id="Rect_p420"]
-size = Vector2(420, 32)
+[sub_resource type="RectangleShape2D" id="Rect_p320"]
+size = Vector2(320, 32)
 
 [sub_resource type="RectangleShape2D" id="Rect_chimney"]
 size = Vector2(36, 260)
 
-[node name="Level_03" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="Rect_p460"]
+size = Vector2(960, 32)
+
+[node name="Level_03" type="Node2D" unique_id=1859010238]
 script = ExtResource("1_level")
 level_id = &"level_03"
-level_objective = "🏛️ Misión: Explora el Interior de Sacsayhuamán y activa los 2 Sellos Solares"
+level_objective = "🏛️ Misión: Atraviesa el Interior de Sacsayhuamán y derrota a Juan Pizarro"
 is_final_level = true
+camera_limit_right = 6700
 ambient_music = ExtResource("18_bgm")
 ambient_volume_db = -14.0
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1618257577]
 
-[node name="ParallaxLayer_Cielo" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="ParallaxLayer_Cielo" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1135303190]
 motion_scale = Vector2(0.15, 1)
 motion_mirroring = Vector2(1400, 0)
 
-[node name="FondoInteriorOscuro" type="ColorRect" parent="ParallaxBackground/ParallaxLayer_Cielo"]
+[node name="FondoInteriorOscuro" type="ColorRect" parent="ParallaxBackground/ParallaxLayer_Cielo" unique_id=2014904106]
 offset_right = 1400.0
-offset_bottom = 740.0
-color = Color(0.11, 0.09, 0.08, 1)
+offset_bottom = 780.0
+color = Color(0.09, 0.07, 0.06, 1)
 
-[node name="ParallaxLayer_Principal" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="ParallaxLayer_Principal" type="ParallaxLayer" parent="ParallaxBackground" unique_id=411809602]
 motion_scale = Vector2(0.3, 1)
 motion_mirroring = Vector2(1400, 0)
 
-[node name="FondoTemplo" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer_Principal"]
-modulate = Color(0.34, 0.28, 0.24, 0.72)
+[node name="FondoTemplo" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer_Principal" unique_id=685284648]
+modulate = Color(0.76, 0.72, 0.68, 0.94)
 position = Vector2(700, 365)
-scale = Vector2(2.6, 2.6)
+scale = Vector2(1.45, 1.45)
 texture = ExtResource("2_bg")
 
-[node name="MuroPiedraA" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer_Principal"]
-modulate = Color(0.36, 0.30, 0.26, 0.45)
+[node name="MuroPiedraA" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer_Principal" unique_id=272337957]
+visible = false
+modulate = Color(0.36, 0.3, 0.26, 0.45)
 position = Vector2(350, 360)
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("3_wall")
 
-[node name="MuroPiedraB" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer_Principal"]
-modulate = Color(0.36, 0.30, 0.26, 0.45)
+[node name="MuroPiedraB" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer_Principal" unique_id=620416774]
+visible = false
+modulate = Color(0.36, 0.3, 0.26, 0.45)
 position = Vector2(1050, 360)
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("3_wall")
 
-[node name="SueloPrincipal" type="StaticBody2D" parent="."]
-collision_layer = 1
+[node name="SueloPrincipal" type="StaticBody2D" parent="." unique_id=1173421790]
 collision_mask = 0
 
-[node name="CollisionFloor" type="CollisionShape2D" parent="SueloPrincipal"]
-position = Vector2(2100, 690)
-shape = SubResource("Rect_floor")
+[node name="CollisionFloor_Tramo1" type="CollisionShape2D" parent="SueloPrincipal" unique_id=2053843944]
+position = Vector2(643, 690)
+shape = SubResource("Rect_floor_1")
 
-[node name="CollisionCeiling" type="CollisionShape2D" parent="SueloPrincipal"]
-position = Vector2(2100, 16)
+[node name="CollisionFloor_Tramo2" type="CollisionShape2D" parent="SueloPrincipal" unique_id=1104945859]
+position = Vector2(3075, 690)
+shape = SubResource("Rect_floor_2")
+
+[node name="CollisionFloor_Tramo3" type="CollisionShape2D" parent="SueloPrincipal" unique_id=1900649667]
+position = Vector2(6122, 690)
+shape = SubResource("Rect_floor_3")
+
+[node name="CollisionCeiling" type="CollisionShape2D" parent="SueloPrincipal" unique_id=616782412]
+position = Vector2(3350, 16)
 shape = SubResource("Rect_ceiling")
 
-[node name="WallLeft" type="CollisionShape2D" parent="SueloPrincipal"]
+[node name="WallLeft" type="CollisionShape2D" parent="SueloPrincipal" unique_id=62565704]
 position = Vector2(-32, 360)
 shape = SubResource("Rect_wall")
 
-[node name="WallRight" type="CollisionShape2D" parent="SueloPrincipal"]
-position = Vector2(4232, 360)
+[node name="WallRight" type="CollisionShape2D" parent="SueloPrincipal" unique_id=1711974030]
+position = Vector2(6732, 360)
 shape = SubResource("Rect_wall")
 
-[node name="VisualFloor" type="Polygon2D" parent="SueloPrincipal"]
-color = Color(0.28, 0.24, 0.21, 1)
-polygon = PackedVector2Array(-64, 652, 4264, 652, 4264, 730, -64, 730)
+[node name="VisualFloor_Tramo1" type="Polygon2D" parent="SueloPrincipal" unique_id=1179291649]
+texture_repeat = 2
+color = Color(0.72, 0.64, 0.56, 1)
+texture = ExtResource("3_wall")
+texture_scale = Vector2(2, 2)
+polygon = PackedVector2Array(-64, 652, 1350, 652, 1350, 736, -64, 736)
 
-[node name="VisualFloorTrim" type="Polygon2D" parent="SueloPrincipal"]
-color = Color(0.46, 0.39, 0.32, 1)
-polygon = PackedVector2Array(-64, 652, 4264, 652, 4264, 660, -64, 660)
+[node name="VisualFloorTrim_1" type="Polygon2D" parent="SueloPrincipal" unique_id=754441484]
+color = Color(0.78, 0.64, 0.34, 0.85)
+polygon = PackedVector2Array(-64, 652, 1350, 652, 1350, 658, -64, 658)
 
-[node name="VisualCeiling" type="Polygon2D" parent="SueloPrincipal"]
-color = Color(0.22, 0.19, 0.16, 1)
-polygon = PackedVector2Array(-64, 0, 4264, 0, 4264, 34, -64, 34)
+[node name="VisualFloor_Tramo2" type="Polygon2D" parent="SueloPrincipal" unique_id=252363516]
+texture_repeat = 2
+color = Color(0.7, 0.62, 0.54, 1)
+texture = ExtResource("3_wall")
+texture_scale = Vector2(2, 2)
+polygon = PackedVector2Array(2250, 652, 3900, 652, 3900, 736, 2250, 736)
 
-[node name="StonePlatforms" type="Node2D" parent="."]
+[node name="VisualFloorTrim_2" type="Polygon2D" parent="SueloPrincipal" unique_id=224901984]
+color = Color(0.78, 0.64, 0.34, 0.85)
+polygon = PackedVector2Array(2250, 652, 3900, 652, 3900, 658, 2250, 658)
 
-[node name="Plat_Z1_Step1" type="StaticBody2D" parent="StonePlatforms"]
+[node name="VisualFloor_Tramo3" type="Polygon2D" parent="SueloPrincipal" unique_id=2057707911]
+texture_repeat = 2
+color = Color(0.76, 0.68, 0.58, 1)
+texture = ExtResource("3_wall")
+texture_scale = Vector2(2, 2)
+polygon = PackedVector2Array(5480, 652, 6764, 652, 6764, 736, 5480, 736)
+
+[node name="VisualFloorTrim_3" type="Polygon2D" parent="SueloPrincipal" unique_id=1973936023]
+color = Color(0.95, 0.78, 0.28, 0.92)
+polygon = PackedVector2Array(5480, 652, 6764, 652, 6764, 658, 5480, 658)
+
+[node name="VisualCeiling" type="Polygon2D" parent="SueloPrincipal" unique_id=1372056362]
+texture_repeat = 2
+color = Color(0.55, 0.48, 0.42, 1)
+texture = ExtResource("3_wall")
+texture_scale = Vector2(2.4, 2.4)
+polygon = PackedVector2Array(-64, 0, 6764, 0, 6764, 34, -64, 34)
+
+[node name="StonePlatforms" type="Node2D" parent="." unique_id=2012156254]
+
+[node name="Plat_Z1_Step1" type="StaticBody2D" parent="StonePlatforms" unique_id=1687920995]
 position = Vector2(380, 560)
-collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z1_Step1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z1_Step1" unique_id=858344838]
 shape = SubResource("Rect_p180")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Step1"]
-color = Color(0.39, 0.34, 0.29, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Step1" unique_id=3035532]
+texture_repeat = 2
+color = Color(0.78, 0.7, 0.62, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-90, -14, 90, -14, 90, 14, -90, 14)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Step1"]
-color = Color(0.68, 0.56, 0.34, 0.85)
-polygon = PackedVector2Array(-90, -14, 90, -14, 90, -9, -90, -9)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Step1" unique_id=1940623977]
+color = Color(0.78, 0.64, 0.34, 0.85)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, -10, -90, -10)
 
-[node name="Plat_Z1_Ledge" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(840, 460)
-collision_layer = 1
+[node name="Plat_Z1_Ledge" type="StaticBody2D" parent="StonePlatforms" unique_id=804426349]
+position = Vector2(940, 455)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z1_Ledge"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z1_Ledge" unique_id=815173496]
 shape = SubResource("Rect_p240")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Ledge"]
-color = Color(0.39, 0.34, 0.29, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Ledge" unique_id=1915012947]
+texture_repeat = 2
+color = Color(0.78, 0.7, 0.62, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-120, -16, 120, -16, 120, 16, -120, 16)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Ledge"]
-color = Color(0.68, 0.56, 0.34, 0.85)
-polygon = PackedVector2Array(-120, -16, 120, -16, 120, -10, -120, -10)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z1_Ledge" unique_id=1038989541]
+color = Color(0.78, 0.64, 0.34, 0.85)
+polygon = PackedVector2Array(-120, -16, 120, -16, 120, -11, -120, -11)
 
-[node name="Plat_Z2_Gallery" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(1180, 460)
-collision_layer = 1
+[node name="Plat_Z2_Gallery" type="StaticBody2D" parent="StonePlatforms" unique_id=1719760374]
+position = Vector2(1250, 455)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z2_Gallery"]
-shape = SubResource("Rect_p420")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z2_Gallery" unique_id=1016135854]
+shape = SubResource("Rect_p320")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z2_Gallery"]
-color = Color(0.37, 0.32, 0.28, 1)
-polygon = PackedVector2Array(-210, -16, 210, -16, 210, 16, -210, 16)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z2_Gallery" unique_id=26798288]
+texture_repeat = 2
+color = Color(0.76, 0.68, 0.6, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
+polygon = PackedVector2Array(-160, -16, 160, -16, 160, 16, -160, 16)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z2_Gallery"]
-color = Color(0.75, 0.58, 0.28, 0.85)
-polygon = PackedVector2Array(-210, -16, 210, -16, 210, -10, -210, -10)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z2_Gallery" unique_id=2095626573]
+color = Color(0.82, 0.64, 0.3, 0.85)
+polygon = PackedVector2Array(-160, -16, 160, -16, 160, -11, -160, -11)
 
-[node name="Plat_Z2_Checkpoint" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(1760, 420)
-collision_layer = 1
+[node name="Plat_A1_Checkpoint" type="StaticBody2D" parent="StonePlatforms" unique_id=2120399015]
+position = Vector2(2210, 415)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z2_Checkpoint"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_A1_Checkpoint" unique_id=1048053584]
 shape = SubResource("Rect_p240")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z2_Checkpoint"]
-color = Color(0.39, 0.34, 0.29, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_A1_Checkpoint" unique_id=758680611]
+texture_repeat = 2
+color = Color(0.8, 0.72, 0.62, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-120, -16, 120, -16, 120, 16, -120, 16)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z2_Checkpoint"]
-color = Color(0.85, 0.70, 0.28, 0.9)
-polygon = PackedVector2Array(-120, -16, 120, -16, 120, -10, -120, -10)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_A1_Checkpoint" unique_id=1732915322]
+color = Color(0.9, 0.74, 0.28, 0.9)
+polygon = PackedVector2Array(-120, -16, 120, -16, 120, -11, -120, -11)
 
-[node name="Wall_Z3_ChimneyLeft" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(1960, 290)
-collision_layer = 1
+[node name="Wall_Z3_ChimneyLeft" type="StaticBody2D" parent="StonePlatforms" unique_id=641031725]
+position = Vector2(2460, 290)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Wall_Z3_ChimneyLeft"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Wall_Z3_ChimneyLeft" unique_id=1794400125]
 shape = SubResource("Rect_chimney")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Wall_Z3_ChimneyLeft"]
-color = Color(0.34, 0.29, 0.25, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Wall_Z3_ChimneyLeft" unique_id=1027101037]
+texture_repeat = 2
+color = Color(0.68, 0.6, 0.52, 1)
+texture = ExtResource("3_wall")
+texture_scale = Vector2(3, 3)
 polygon = PackedVector2Array(-18, -130, 18, -130, 18, 130, -18, 130)
 
-[node name="Wall_Z3_ChimneyRight" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(2110, 250)
-collision_layer = 1
+[node name="Wall_Z3_ChimneyRight" type="StaticBody2D" parent="StonePlatforms" unique_id=1400709606]
+position = Vector2(2629, 171)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Wall_Z3_ChimneyRight"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Wall_Z3_ChimneyRight" unique_id=1589241963]
 shape = SubResource("Rect_chimney")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Wall_Z3_ChimneyRight"]
-color = Color(0.34, 0.29, 0.25, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Wall_Z3_ChimneyRight" unique_id=129570711]
+texture_repeat = 2
+color = Color(0.68, 0.6, 0.52, 1)
+texture = ExtResource("3_wall")
+texture_scale = Vector2(3, 3)
 polygon = PackedVector2Array(-18, -130, 18, -130, 18, 130, -18, 130)
 
-[node name="Plat_Z3_Upper1" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(2260, 200)
-collision_layer = 1
+[node name="Plat_Z3_Upper1" type="StaticBody2D" parent="StonePlatforms" unique_id=696014628]
+position = Vector2(2780, 200)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_Upper1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_Upper1" unique_id=1548573218]
 shape = SubResource("Rect_p180")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_Upper1"]
-color = Color(0.39, 0.34, 0.29, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_Upper1" unique_id=264083278]
+texture_repeat = 2
+color = Color(0.78, 0.7, 0.62, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-90, -14, 90, -14, 90, 14, -90, 14)
 
-[node name="Plat_Z3_SealCondor" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(2680, 200)
-collision_layer = 1
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_Upper1" unique_id=1122790208]
+color = Color(0.78, 0.64, 0.34, 0.85)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, -10, -90, -10)
+
+[node name="Plat_Z3_SealCondor" type="StaticBody2D" parent="StonePlatforms" unique_id=1226314648]
+position = Vector2(3390, 200)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_SealCondor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_SealCondor" unique_id=409979468]
 shape = SubResource("Rect_p240")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealCondor"]
-color = Color(0.42, 0.36, 0.30, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealCondor" unique_id=1644656122]
+texture_repeat = 2
+color = Color(0.84, 0.75, 0.64, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-120, -16, 120, -16, 120, 16, -120, 16)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealCondor"]
-color = Color(0.90, 0.74, 0.28, 0.9)
-polygon = PackedVector2Array(-120, -16, 120, -16, 120, -10, -120, -10)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealCondor" unique_id=1871152222]
+color = Color(0.95, 0.78, 0.28, 0.95)
+polygon = PackedVector2Array(-120, -16, 120, -16, 120, -11, -120, -11)
 
-[node name="Plat_Z3_UpperExit" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(2950, 290)
-collision_layer = 1
+[node name="Plat_Z3_UpperExit" type="StaticBody2D" parent="StonePlatforms" unique_id=1559458146]
+position = Vector2(3660, 295)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_UpperExit"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_UpperExit" unique_id=1685918566]
 shape = SubResource("Rect_p180")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_UpperExit"]
-color = Color(0.39, 0.34, 0.29, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_UpperExit" unique_id=813345186]
+texture_repeat = 2
+color = Color(0.78, 0.7, 0.62, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-90, -14, 90, -14, 90, 14, -90, 14)
 
-[node name="Plat_Z3_Lower1" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(2060, 540)
-collision_layer = 1
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_UpperExit" unique_id=869975450]
+color = Color(0.78, 0.64, 0.34, 0.85)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, -10, -90, -10)
+
+[node name="Plat_Z3_Lower1" type="StaticBody2D" parent="StonePlatforms" unique_id=643677196]
+position = Vector2(2540, 540)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_Lower1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_Lower1" unique_id=1752750048]
 shape = SubResource("Rect_p180")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_Lower1"]
-color = Color(0.36, 0.31, 0.27, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_Lower1" unique_id=1996008103]
+texture_repeat = 2
+color = Color(0.72, 0.64, 0.56, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-90, -14, 90, -14, 90, 14, -90, 14)
 
-[node name="Plat_Z3_LowerMid" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(2450, 520)
-collision_layer = 1
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_Lower1" unique_id=1138728876]
+color = Color(0.72, 0.58, 0.32, 0.8)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, -10, -90, -10)
+
+[node name="Plat_Z3_LowerMid" type="StaticBody2D" parent="StonePlatforms" unique_id=1594721524]
+position = Vector2(3100, 515)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_LowerMid"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_LowerMid" unique_id=1324697319]
 shape = SubResource("Rect_p240")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_LowerMid"]
-color = Color(0.36, 0.31, 0.27, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_LowerMid" unique_id=1467397374]
+texture_repeat = 2
+color = Color(0.72, 0.64, 0.56, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-120, -16, 120, -16, 120, 16, -120, 16)
 
-[node name="Plat_Z3_SealPuma" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(2840, 560)
-collision_layer = 1
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_LowerMid" unique_id=1390270353]
+color = Color(0.72, 0.58, 0.32, 0.8)
+polygon = PackedVector2Array(-120, -16, 120, -16, 120, -11, -120, -11)
+
+[node name="Plat_Z3_SealPuma" type="StaticBody2D" parent="StonePlatforms" unique_id=1865234669]
+position = Vector2(3640, 560)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_SealPuma"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z3_SealPuma" unique_id=1357059250]
 shape = SubResource("Rect_p240")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealPuma"]
-color = Color(0.42, 0.36, 0.30, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealPuma" unique_id=1667575920]
+texture_repeat = 2
+color = Color(0.84, 0.75, 0.64, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-120, -16, 120, -16, 120, 16, -120, 16)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealPuma"]
-color = Color(0.90, 0.74, 0.28, 0.9)
-polygon = PackedVector2Array(-120, -16, 120, -16, 120, -10, -120, -10)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z3_SealPuma" unique_id=1691389709]
+color = Color(0.95, 0.78, 0.28, 0.95)
+polygon = PackedVector2Array(-120, -16, 120, -16, 120, -11, -120, -11)
 
-[node name="Plat_Z4_Checkpoint" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(3180, 400)
-collision_layer = 1
+[node name="Plat_A2_Dash1" type="StaticBody2D" parent="StonePlatforms" unique_id=1728047490]
+position = Vector2(4235, 385)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z4_Checkpoint"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_A2_Dash1" unique_id=1416570878]
+shape = SubResource("Rect_p180")
+
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_A2_Dash1" unique_id=2115627854]
+texture_repeat = 2
+color = Color(0.78, 0.7, 0.62, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, 14, -90, 14)
+
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_A2_Dash1" unique_id=1095901835]
+color = Color(0.85, 0.68, 0.3, 0.85)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, -10, -90, -10)
+
+[node name="Plat_A2_Island" type="StaticBody2D" parent="StonePlatforms" unique_id=721906486]
+position = Vector2(4790, 370)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_A2_Island" unique_id=1883262190]
 shape = SubResource("Rect_p240")
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z4_Checkpoint"]
-color = Color(0.39, 0.34, 0.29, 1)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_A2_Island" unique_id=1298429101]
+texture_repeat = 2
+color = Color(0.82, 0.74, 0.64, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
 polygon = PackedVector2Array(-120, -16, 120, -16, 120, 16, -120, 16)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z4_Checkpoint"]
-color = Color(0.85, 0.70, 0.28, 0.9)
-polygon = PackedVector2Array(-120, -16, 120, -16, 120, -10, -120, -10)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_A2_Island" unique_id=1751488547]
+color = Color(0.92, 0.76, 0.28, 0.92)
+polygon = PackedVector2Array(-120, -16, 120, -16, 120, -11, -120, -11)
 
-[node name="Plat_Z5_Sanctuary" type="StaticBody2D" parent="StonePlatforms"]
-position = Vector2(3980, 400)
+[node name="Plat_Z5_Sanctuary" type="StaticBody2D" parent="StonePlatforms" unique_id=2111833371]
+position = Vector2(6100, 400)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z5_Sanctuary" unique_id=113128532]
+shape = SubResource("Rect_p460")
+one_way_collision = true
+
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z5_Sanctuary" unique_id=1711773728]
+texture_repeat = 2
+color = Color(0.88, 0.78, 0.66, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
+polygon = PackedVector2Array(-480, -16, 480, -16, 480, 16, -480, 16)
+
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z5_Sanctuary" unique_id=1671400999]
+color = Color(1, 0.84, 0.26, 0.95)
+polygon = PackedVector2Array(-480, -16, 480, -16, 480, -11, -480, -11)
+
+[node name="Plat_Z5_StepLeft" type="StaticBody2D" parent="StonePlatforms"]
+position = Vector2(5780, 528)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z5_Sanctuary"]
-shape = SubResource("Rect_p420")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z5_StepLeft"]
+shape = SubResource("Rect_p180")
+one_way_collision = true
 
-[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z5_Sanctuary"]
-color = Color(0.44, 0.37, 0.30, 1)
-polygon = PackedVector2Array(-210, -16, 210, -16, 210, 16, -210, 16)
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z5_StepLeft"]
+texture_repeat = 2
+color = Color(0.78, 0.70, 0.60, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, 14, -90, 14)
 
-[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z5_Sanctuary"]
-color = Color(1.0, 0.82, 0.25, 0.95)
-polygon = PackedVector2Array(-210, -16, 210, -16, 210, -10, -210, -10)
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z5_StepLeft"]
+color = Color(0.88, 0.72, 0.28, 0.85)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, -10, -90, -10)
 
-[node name="MovingPlatforms" type="Node2D" parent="."]
+[node name="Plat_Z5_StepRight" type="StaticBody2D" parent="StonePlatforms"]
+position = Vector2(6420, 528)
+collision_layer = 1
+collision_mask = 0
 
-[node name="MovingPlat_Z2_H" parent="MovingPlatforms" instance=ExtResource("9_moving")]
-position = Vector2(1460, 420)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StonePlatforms/Plat_Z5_StepRight"]
+shape = SubResource("Rect_p180")
+one_way_collision = true
+
+[node name="Visual" type="Polygon2D" parent="StonePlatforms/Plat_Z5_StepRight"]
+texture_repeat = 2
+color = Color(0.78, 0.70, 0.60, 1)
+texture = ExtResource("19_stone")
+texture_scale = Vector2(3.4, 3.4)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, 14, -90, 14)
+
+[node name="Trim" type="Polygon2D" parent="StonePlatforms/Plat_Z5_StepRight"]
+color = Color(0.88, 0.72, 0.28, 0.85)
+polygon = PackedVector2Array(-90, -14, 90, -14, 90, -10, -90, -10)
+
+[node name="MovingPlatforms" type="Node2D" parent="." unique_id=1292519819]
+
+[node name="MovingPlat_A1_H" parent="MovingPlatforms" unique_id=43716751 instance=ExtResource("9_moving")]
+position = Vector2(1825, 420)
 move_offset = Vector2(140, 0)
 travel_time = 2.4
 pause_time = 0.55
 
-[node name="MovingPlat_Z3_Lift" parent="MovingPlatforms" instance=ExtResource("9_moving")]
-position = Vector2(1855, 390)
-move_offset = Vector2(0, -170)
-travel_time = 2.6
+[node name="MovingPlat_Z3_Lift" parent="MovingPlatforms" unique_id=1987012720 instance=ExtResource("9_moving")]
+position = Vector2(2345, 385)
+move_offset = Vector2(0, -175)
 pause_time = 0.65
 
-[node name="MovingPlat_Z3_ExitLift" parent="MovingPlatforms" instance=ExtResource("9_moving")]
-position = Vector2(3015, 540)
-move_offset = Vector2(0, -140)
+[node name="MovingPlat_Z3_ExitLift" parent="MovingPlatforms" unique_id=1679283977 instance=ExtResource("9_moving")]
+position = Vector2(3825, 545)
+move_offset = Vector2(0, -145)
 travel_time = 2.4
 pause_time = 0.6
 phase_offset = 1.2
 
-[node name="MovingPlat_Z4_Bridge" parent="MovingPlatforms" instance=ExtResource("9_moving")]
-position = Vector2(3545, 380)
-move_offset = Vector2(145, 0)
+[node name="MovingPlat_A2_H" parent="MovingPlatforms" unique_id=1145546033 instance=ExtResource("9_moving")]
+position = Vector2(5055, 360)
+move_offset = Vector2(160, 0)
 travel_time = 2.5
-pause_time = 0.5
 phase_offset = 0.6
 
-[node name="CrumblingPlatforms" type="Node2D" parent="."]
+[node name="CrumblingPlatforms" type="Node2D" parent="." unique_id=1278529861]
 
-[node name="Crumble_Z1_1" parent="CrumblingPlatforms" instance=ExtResource("10_crumbling")]
-position = Vector2(620, 495)
+[node name="Crumble_Z1_1" parent="CrumblingPlatforms" unique_id=331097922 instance=ExtResource("10_crumbling")]
+position = Vector2(660, 485)
 
-[node name="Crumble_Z3_Upper" parent="CrumblingPlatforms" instance=ExtResource("10_crumbling")]
-position = Vector2(2460, 200)
+[node name="Crumble_A1_1" parent="CrumblingPlatforms" unique_id=1179117729 instance=ExtResource("10_crumbling")]
+position = Vector2(1610, 440)
 
-[node name="Crumble_Z3_Lower1" parent="CrumblingPlatforms" instance=ExtResource("10_crumbling")]
-position = Vector2(2250, 540)
+[node name="Crumble_Z3_Upper" parent="CrumblingPlatforms" unique_id=1944090939 instance=ExtResource("10_crumbling")]
+position = Vector2(3080, 200)
 
-[node name="Crumble_Z3_Lower2" parent="CrumblingPlatforms" instance=ExtResource("10_crumbling")]
-position = Vector2(2640, 540)
+[node name="Crumble_Z3_Lower1" parent="CrumblingPlatforms" unique_id=1570663948 instance=ExtResource("10_crumbling")]
+position = Vector2(2820, 540)
 
-[node name="Crumble_Z4_1" parent="CrumblingPlatforms" instance=ExtResource("10_crumbling")]
-position = Vector2(3390, 385)
+[node name="Crumble_Z3_Lower2" parent="CrumblingPlatforms" unique_id=1886409899 instance=ExtResource("10_crumbling")]
+position = Vector2(3380, 540)
 
-[node name="Hazards" type="Node2D" parent="."]
+[node name="Crumble_A2_1" parent="CrumblingPlatforms" unique_id=1028272846 instance=ExtResource("10_crumbling")]
+position = Vector2(4505, 355)
 
-[node name="Spikes_Z1_1" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(585, 636)
+[node name="Crumble_A2_2" parent="CrumblingPlatforms" unique_id=1924410923 instance=ExtResource("10_crumbling")]
+position = Vector2(5415, 385)
 
-[node name="Spikes_Z1_2" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(655, 636)
+[node name="Hazards" type="Node2D" parent="." unique_id=1025060550]
 
-[node name="Spikes_Z2_1" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(1450, 636)
+[node name="Spikes_Z1_1" parent="Hazards" unique_id=1943754610 instance=ExtResource("8_hazard")]
+position = Vector2(620, 636)
 
-[node name="Spikes_Z2_2" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(1520, 636)
+[node name="Spikes_Z1_2" parent="Hazards" unique_id=672622766 instance=ExtResource("8_hazard")]
+position = Vector2(690, 636)
 
-[node name="Spikes_Z2_3" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(1590, 636)
+[node name="Spikes_Z3_1" parent="Hazards" unique_id=442070275 instance=ExtResource("8_hazard")]
+position = Vector2(2720, 636)
 
-[node name="Spikes_Z3_1" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(2150, 636)
+[node name="Spikes_Z3_2" parent="Hazards" unique_id=202895532 instance=ExtResource("8_hazard")]
+position = Vector2(2790, 636)
 
-[node name="Spikes_Z3_2" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(2220, 636)
+[node name="Spikes_Z3_3" parent="Hazards" unique_id=350545550 instance=ExtResource("8_hazard")]
+position = Vector2(2860, 636)
 
-[node name="Spikes_Z3_3" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(2290, 636)
+[node name="Spikes_Z3_4" parent="Hazards" unique_id=836075932 instance=ExtResource("8_hazard")]
+position = Vector2(3310, 636)
 
-[node name="Spikes_Z3_4" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(2580, 636)
+[node name="Spikes_Z3_5" parent="Hazards" unique_id=1109306938 instance=ExtResource("8_hazard")]
+position = Vector2(3380, 636)
 
-[node name="Spikes_Z3_5" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(2650, 636)
+[node name="Spikes_Z3_6" parent="Hazards" unique_id=206649404 instance=ExtResource("8_hazard")]
+position = Vector2(3450, 636)
 
-[node name="Spikes_Z4_1" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(3360, 636)
+[node name="TimedHazards" type="Node2D" parent="." unique_id=758684287]
 
-[node name="Spikes_Z4_2" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(3430, 636)
+[node name="TimedSpikes_Z2_1" parent="TimedHazards" unique_id=956590198 instance=ExtResource("11_timed_hazard")]
+position = Vector2(1140, 425)
 
-[node name="Spikes_Z4_3" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(3500, 636)
-
-[node name="Spikes_Z4_4" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(3570, 636)
-
-[node name="Spikes_Z4_5" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector2(3640, 636)
-
-[node name="TimedHazards" type="Node2D" parent="."]
-
-[node name="TimedSpikes_Z2_1" parent="TimedHazards" instance=ExtResource("11_timed_hazard")]
-position = Vector2(1040, 430)
-phase_offset = 0.0
-
-[node name="TimedSpikes_Z2_2" parent="TimedHazards" instance=ExtResource("11_timed_hazard")]
-position = Vector2(1180, 430)
+[node name="TimedSpikes_Z2_2" parent="TimedHazards" unique_id=1422401855 instance=ExtResource("11_timed_hazard")]
+position = Vector2(1250, 425)
 phase_offset = 0.85
 
-[node name="TimedSpikes_Z2_3" parent="TimedHazards" instance=ExtResource("11_timed_hazard")]
-position = Vector2(1320, 430)
+[node name="TimedSpikes_Z2_3" parent="TimedHazards" unique_id=1418306395 instance=ExtResource("11_timed_hazard")]
+position = Vector2(1360, 425)
 phase_offset = 1.7
 
-[node name="TimedSpikes_Z3_Crypt" parent="TimedHazards" instance=ExtResource("11_timed_hazard")]
-position = Vector2(2450, 490)
+[node name="TimedSpikes_Z3_Crypt" parent="TimedHazards" unique_id=1263494642 instance=ExtResource("11_timed_hazard")]
+position = Vector2(3100, 485)
 phase_offset = 0.4
 
-[node name="TimedSpikes_Z5_Threshold" parent="TimedHazards" instance=ExtResource("11_timed_hazard")]
-position = Vector2(3820, 370)
+[node name="TimedSpikes_Z5_Threshold" parent="TimedHazards" unique_id=1237876870 instance=ExtResource("11_timed_hazard")]
+position = Vector2(5645, 370)
 phase_offset = 1.1
 
-[node name="ActivationSeals" type="Node2D" parent="."]
+[node name="DartTraps" type="Node2D" parent="." unique_id=524158547]
 
-[node name="ActivationSeal_Condor" parent="ActivationSeals" instance=ExtResource("12_seal")]
-position = Vector2(2680, 150)
-seal_id = &"seal_condor"
-seal_display_name = "Altar del Cóndor"
+[node name="DartTrap_Gallery" parent="DartTraps" unique_id=215489355 instance=ExtResource("22_dart_trap")]
+position = Vector2(1405, 412)
+fire_interval = 2.8
+phase_offset = 0.5
 
-[node name="ActivationSeal_Puma" parent="ActivationSeals" instance=ExtResource("12_seal")]
-position = Vector2(2840, 510)
-seal_id = &"seal_puma"
-seal_display_name = "Altar del Puma"
+[node name="DartTrap_Abyss" parent="DartTraps" unique_id=226031110 instance=ExtResource("22_dart_trap")]
+position = Vector2(4685, 326)
+phase_offset = 1.3
 
-[node name="SceneryProps" type="Node2D" parent="."]
+[node name="AbyssVisuals" type="Node2D" parent="." unique_id=1155806489]
+z_index = -1
 
-[node name="TorchEntryLeft" type="Sprite2D" parent="SceneryProps"]
+[node name="Abyss1_MistDeep" type="Polygon2D" parent="AbyssVisuals" unique_id=779199782]
+color = Color(0.03, 0.02, 0.04, 0.92)
+polygon = PackedVector2Array(1345, 675, 2255, 675, 2255, 780, 1345, 780)
+
+[node name="Abyss1_MistTop" type="Polygon2D" parent="AbyssVisuals" unique_id=1962856231]
+color = Color(0.08, 0.06, 0.1, 0.42)
+polygon = PackedVector2Array(1345, 625, 2255, 625, 2255, 685, 1345, 685)
+
+[node name="Abyss1_EdgeL" type="Polygon2D" parent="AbyssVisuals" unique_id=726583976]
+color = Color(0.24, 0.2, 0.17, 1)
+polygon = PackedVector2Array(1338, 652, 1362, 668, 1352, 705, 1368, 742, 1338, 742)
+
+[node name="Abyss1_EdgeR" type="Polygon2D" parent="AbyssVisuals" unique_id=266691243]
+color = Color(0.24, 0.2, 0.17, 1)
+polygon = PackedVector2Array(2262, 652, 2238, 672, 2248, 708, 2232, 742, 2262, 742)
+
+[node name="Abyss2_MistDeep" type="Polygon2D" parent="AbyssVisuals" unique_id=619222081]
+color = Color(0.03, 0.02, 0.04, 0.92)
+polygon = PackedVector2Array(3895, 675, 5485, 675, 5485, 780, 3895, 780)
+
+[node name="Abyss2_MistTop" type="Polygon2D" parent="AbyssVisuals" unique_id=1756843742]
+color = Color(0.08, 0.06, 0.1, 0.42)
+polygon = PackedVector2Array(3895, 625, 5485, 625, 5485, 685, 3895, 685)
+
+[node name="Abyss2_EdgeL" type="Polygon2D" parent="AbyssVisuals" unique_id=1518137244]
+color = Color(0.24, 0.2, 0.17, 1)
+polygon = PackedVector2Array(3888, 652, 3914, 670, 3902, 706, 3918, 742, 3888, 742)
+
+[node name="Abyss2_EdgeR" type="Polygon2D" parent="AbyssVisuals" unique_id=913703385]
+color = Color(0.24, 0.2, 0.17, 1)
+polygon = PackedVector2Array(5492, 652, 5466, 670, 5478, 706, 5462, 742, 5492, 742)
+
+[node name="SceneryProps" type="Node2D" parent="." unique_id=1302961311]
+
+[node name="TorchEntryLeft" type="Sprite2D" parent="SceneryProps" unique_id=668805099]
 position = Vector2(220, 588)
 scale = Vector2(0.48, 0.34)
 texture = ExtResource("4_torch")
 
-[node name="BannerEntry" type="Sprite2D" parent="SceneryProps"]
+[node name="BannerEntry" type="Sprite2D" parent="SceneryProps" unique_id=1188605218]
 position = Vector2(320, 510)
 scale = Vector2(0.42, 0.36)
 texture = ExtResource("5_banner")
 
-[node name="TorchGallery" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(1110, 405)
+[node name="TorchGallery" type="Sprite2D" parent="SceneryProps" unique_id=1263179633]
+position = Vector2(1190, 400)
 scale = Vector2(0.45, 0.32)
 texture = ExtResource("4_torch")
 
-[node name="TorchCheckpointMid" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(1690, 365)
+[node name="TorchCheckpointMid" type="Sprite2D" parent="SceneryProps" unique_id=498347818]
+position = Vector2(2140, 360)
 scale = Vector2(0.45, 0.32)
 texture = ExtResource("4_torch")
 
-[node name="TorchCondorSeal" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(2600, 145)
-scale = Vector2(0.42, 0.30)
+[node name="TorchCondorSeal" type="Sprite2D" parent="SceneryProps" unique_id=960636924]
+position = Vector2(3310, 145)
+scale = Vector2(0.42, 0.3)
 texture = ExtResource("4_torch")
 
-[node name="TorchPumaSeal" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(2760, 505)
-scale = Vector2(0.42, 0.30)
+[node name="TorchPumaSeal" type="Sprite2D" parent="SceneryProps" unique_id=475747259]
+position = Vector2(3560, 505)
+scale = Vector2(0.42, 0.3)
 texture = ExtResource("4_torch")
 
-[node name="BannerSanctuary" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(3900, 330)
-scale = Vector2(0.45, 0.40)
+[node name="TorchAbyssIsland" type="Sprite2D" parent="SceneryProps" unique_id=1577233797]
+position = Vector2(4715, 315)
+scale = Vector2(0.44, 0.32)
+texture = ExtResource("4_torch")
+
+[node name="BannerAbyss" type="Sprite2D" parent="SceneryProps" unique_id=1813868277]
+position = Vector2(4865, 305)
+scale = Vector2(0.4, 0.36)
 texture = ExtResource("5_banner")
 
-[node name="TorchSanctuaryLeft" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(3960, 342)
-scale = Vector2(0.50, 0.36)
+[node name="BannerSanctuary" type="Sprite2D" parent="SceneryProps" unique_id=1782103671]
+position = Vector2(5780, 330)
+scale = Vector2(0.45, 0.4)
+texture = ExtResource("5_banner")
+
+[node name="TorchSanctuaryLeft" type="Sprite2D" parent="SceneryProps" unique_id=945632934]
+position = Vector2(6370, 342)
+scale = Vector2(0.5, 0.36)
 texture = ExtResource("4_torch")
 
-[node name="TorchSanctuaryRight" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(4145, 342)
-scale = Vector2(0.50, 0.36)
+[node name="TorchSanctuaryRight" type="Sprite2D" parent="SceneryProps" unique_id=1954870516]
+position = Vector2(6560, 342)
+scale = Vector2(0.5, 0.36)
 texture = ExtResource("4_torch")
 
-[node name="BarrelSupply" type="Sprite2D" parent="SceneryProps"]
-position = Vector2(780, 414)
+[node name="BarrelSupply" type="Sprite2D" parent="SceneryProps" unique_id=1763607231]
+position = Vector2(860, 408)
 scale = Vector2(0.32, 0.32)
 texture = ExtResource("6_barrel")
 
-[node name="PlayerSpawn" type="Marker2D" parent="."]
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=786309042]
 position = Vector2(120, 604)
 
-[node name="Player" parent="." instance=ExtResource("7_player")]
+[node name="Player" parent="." unique_id=965193379 instance=ExtResource("7_player")]
 position = Vector2(140, 610)
 
-[node name="Relics" type="Node2D" parent="."]
+[node name="Relics" type="Node2D" parent="." unique_id=812152082]
 
-[node name="Relic_Gallery" parent="Relics" groups=["relics"] instance=ExtResource("15_relic")]
-position = Vector2(1180, 380)
+[node name="Relic_Gallery" parent="Relics" unique_id=1316077831 groups=["relics"] instance=ExtResource("15_relic")]
+position = Vector2(1250, 370)
 relic_id = &"lvl3_relic_gallery"
 
-[node name="Relic_Condor" parent="Relics" groups=["relics"] instance=ExtResource("15_relic")]
-position = Vector2(2460, 145)
+[node name="Relic_Condor" parent="Relics" unique_id=1300410120 groups=["relics"] instance=ExtResource("15_relic")]
+position = Vector2(3080, 140)
 relic_id = &"lvl3_relic_condor"
 
-[node name="Relic_Puma" parent="Relics" groups=["relics"] instance=ExtResource("15_relic")]
-position = Vector2(2450, 445)
+[node name="Relic_Puma" parent="Relics" unique_id=742552812 groups=["relics"] instance=ExtResource("15_relic")]
+position = Vector2(3100, 440)
 relic_id = &"lvl3_relic_puma"
 
-[node name="PowerUpSol" parent="." instance=ExtResource("16_powerup")]
-position = Vector2(2260, 150)
+[node name="Relic_Abyss" parent="Relics" unique_id=203237268 groups=["relics"] instance=ExtResource("15_relic")]
+position = Vector2(4505, 290)
+relic_id = &"lvl3_relic_abyss"
 
-[node name="CheckpointMid" parent="." groups=["checkpoint"] instance=ExtResource("13_checkpoint")]
-position = Vector2(1760, 360)
-checkpoint_id = &"cp_lvl3_galeria"
+[node name="PowerUpSol" parent="." unique_id=612494739 instance=ExtResource("16_powerup")]
+position = Vector2(2780, 150)
 
-[node name="CheckpointEnd" parent="." groups=["checkpoint"] instance=ExtResource("13_checkpoint")]
-position = Vector2(3180, 340)
-checkpoint_id = &"cp_lvl3_santuario"
+[node name="PowerUpSol_Abyss" parent="." unique_id=1470285217 instance=ExtResource("16_powerup")]
+position = Vector2(4745, 315)
 
-[node name="Enemies" type="Node2D" parent="."]
+[node name="CheckpointMid" parent="." unique_id=1752381522 groups=["checkpoint"] instance=ExtResource("13_checkpoint")]
+position = Vector2(2210, 355)
+checkpoint_id = &"cp_lvl3_abismo1"
 
-[node name="EnemySpawnHints" type="Node2D" parent="."]
+[node name="CheckpointBridge" parent="." unique_id=568590230 groups=["checkpoint"] instance=ExtResource("13_checkpoint")]
+position = Vector2(3661, 254)
+checkpoint_id = &"cp_lvl3_puente"
 
-[node name="Hint_Vestibulo" type="Marker2D" parent="EnemySpawnHints"]
-position = Vector2(840, 420)
+[node name="CheckpointAbyss" parent="." unique_id=1094391797 groups=["checkpoint"] instance=ExtResource("13_checkpoint")]
+position = Vector2(4790, 310)
+checkpoint_id = &"cp_lvl3_isla"
 
-[node name="Hint_Galeria" type="Marker2D" parent="EnemySpawnHints"]
-position = Vector2(1240, 420)
+[node name="Enemies" type="Node2D" parent="." unique_id=1421254976]
 
-[node name="Hint_RutaSuperior" type="Marker2D" parent="EnemySpawnHints"]
-position = Vector2(2300, 160)
+[node name="SoldadoVestibulo" parent="Enemies" unique_id=1378211579 instance=ExtResource("20_soldado")]
+position = Vector2(960, 392)
+max_health = 55
 
-[node name="Hint_CriptaInferior" type="Marker2D" parent="EnemySpawnHints"]
-position = Vector2(2490, 480)
+[node name="BallesteroGaleria" parent="Enemies" unique_id=1505236665 instance=ExtResource("21_ballestero")]
+position = Vector2(1611, 356)
+max_health = 40
 
-[node name="Hint_Santuario" type="Marker2D" parent="EnemySpawnHints"]
-position = Vector2(3940, 360)
+[node name="SoldadoRutaSuperior" parent="Enemies" unique_id=126599578 instance=ExtResource("20_soldado")]
+position = Vector2(2800, 138)
+max_health = 55
 
-[node name="LevelGoal" parent="." instance=ExtResource("14_goal")]
-position = Vector2(4060, 326)
+[node name="BallesteroCondor" parent="Enemies" unique_id=323905301 instance=ExtResource("21_ballestero")]
+position = Vector2(3440, 136)
+max_health = 40
+
+[node name="SoldadoCripta" parent="Enemies" unique_id=791979791 instance=ExtResource("20_soldado")]
+position = Vector2(3135, 452)
+max_health = 55
+
+[node name="BallesteroPuma" parent="Enemies" unique_id=1089494251 instance=ExtResource("21_ballestero")]
+position = Vector2(3695, 496)
+max_health = 40
+
+[node name="SoldadoAbismo" parent="Enemies" unique_id=147224570 instance=ExtResource("20_soldado")]
+position = Vector2(4845, 306)
+max_health = 60
+
+[node name="SanctuaryBoss" parent="Enemies" unique_id=699493391 instance=ExtResource("23_boss")]
+position = Vector2(6360, 326)
+enemy_name = "Juan Pizarro"
+max_health = 340
+arena_trigger_x = 5675.0
+arena_min_x = 5655.0
+arena_max_x = 6545.0
+armor_damage_mult = 0.65
+
+[node name="LevelGoal" parent="." unique_id=607865222 instance=ExtResource("14_goal")]
+position = Vector2(6490, 326)
 scale = Vector2(0.65, 0.65)
-required_seals = 2
+required_seals = 0
+require_boss_defeated = true
 
-[node name="UIController" parent="." instance=ExtResource("17_ui")]
+[node name="UIController" parent="." unique_id=2109459508 instance=ExtResource("17_ui")]
 visible = false

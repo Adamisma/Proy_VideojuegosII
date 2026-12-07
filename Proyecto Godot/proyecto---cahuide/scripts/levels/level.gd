@@ -15,6 +15,7 @@ extends Node2D
 @export var next_level_path: String = ""
 @export var is_final_level: bool = false
 @export var transition_delay: float = 1.2
+@export var camera_limit_right: int = 4200
 
 @export_group("Audio Ambiental")
 @export var ambient_music: AudioStream
@@ -60,6 +61,8 @@ func _ready() -> void:
 
 	# Conexión del jugador local
 	if local_player:
+		if local_player.camera:
+			local_player.camera.limit_right = camera_limit_right
 		local_player.health_changed.connect(_on_player_health_changed)
 		local_player.player_died.connect(_on_player_died)
 		local_player.respawn_requested.connect(respawn_player_at_checkpoint)
@@ -211,10 +214,55 @@ func _setup_level_goal() -> void:
 			if not seal.seal_activated.is_connected(_on_activation_seal_activated):
 				seal.seal_activated.connect(_on_activation_seal_activated)
 
+	# Actualizar contador permanente de sellos en HUD
+	var active_hud: HUD = hud if hud else (ui_controller.get_node_or_null("HUD") as HUD if ui_controller else null)
+	if active_hud and goal:
+		active_hud.update_seals_count(goal.get_activated_seal_count(), goal.required_seals)
+
+	# Conectar Minijefe del Santuario (si existe en el nivel)
+	for node in get_tree().get_nodes_in_group("bosses"):
+		if node is SanctuaryBoss:
+			var boss := node as SanctuaryBoss
+			if not boss.boss_fight_started.is_connected(_on_boss_fight_started):
+				boss.boss_fight_started.connect(_on_boss_fight_started)
+			if not boss.boss_health_changed.is_connected(_on_boss_health_changed):
+				boss.boss_health_changed.connect(_on_boss_health_changed)
+			if not boss.boss_defeated.is_connected(_on_boss_defeated):
+				boss.boss_defeated.connect(_on_boss_defeated)
+
+
+func _on_boss_fight_started(boss_name: String, current_hp: int, max_hp: int) -> void:
+	var active_hud: HUD = hud if hud else (ui_controller.get_node_or_null("HUD") as HUD if ui_controller else null)
+	if active_hud:
+		active_hud.show_boss_bar(boss_name, current_hp, max_hp)
+	var ui_ctrl := ui_controller if ui_controller else (get_node_or_null("UIController") as UIController)
+	if ui_ctrl:
+		ui_ctrl.show_toast("⚠️ ¡JEFE DEL SANTUARIO: %s!" % boss_name, Color(1.0, 0.35, 0.25))
+
+
+func _on_boss_health_changed(current_hp: int, max_hp: int) -> void:
+	var active_hud: HUD = hud if hud else (ui_controller.get_node_or_null("HUD") as HUD if ui_controller else null)
+	if active_hud:
+		active_hud.update_boss_health(current_hp, max_hp)
+
+
+func _on_boss_defeated(_boss: SanctuaryBoss) -> void:
+	var active_hud: HUD = hud if hud else (ui_controller.get_node_or_null("HUD") as HUD if ui_controller else null)
+	if active_hud:
+		active_hud.hide_boss_bar()
+	if goal:
+		goal.notify_boss_defeated()
+	var ui_ctrl := ui_controller if ui_controller else (get_node_or_null("UIController") as UIController)
+	if ui_ctrl:
+		ui_ctrl.show_toast("🏆 ¡Jefe derrotado! La Medalla Sagrada se ha activado", Color(1.0, 0.90, 0.30))
+
 
 func _on_activation_seal_activated(seal_id: StringName, seal_name: String) -> void:
 	if goal:
 		goal.register_seal_activation(seal_id)
+	var active_hud: HUD = hud if hud else (ui_controller.get_node_or_null("HUD") as HUD if ui_controller else null)
+	if active_hud and goal:
+		active_hud.update_seals_count(goal.get_activated_seal_count(), goal.required_seals)
 	var ui_ctrl := ui_controller if ui_controller else (get_node_or_null("UIController") as UIController)
 	if ui_ctrl and goal and goal.required_seals > 0:
 		var count := goal.get_activated_seal_count()
@@ -297,12 +345,30 @@ func _on_goal_reached() -> void:
 	var active_hud: HUD = hud if hud else (ui_controller.get_node_or_null("HUD") as HUD if ui_controller else null)
 	var ui_ctrl := ui_controller if ui_controller else (get_node_or_null("UIController") as UIController)
 
-	# Nivel final o sin siguiente nivel: pantalla de victoria completa
+	# Nivel final o sin siguiente nivel: animación de victoria -> cinemática final -> calificación
 	if is_final_level or next_level_path == "":
-		if active_hud:
-			active_hud.show_victory(true)
 		if ui_ctrl:
 			ui_ctrl.show_toast("👑 ¡Victoria en Sacsayhuamán! Fortaleza Defendida", Color(1.0, 0.85, 0.2))
+		var target_player: Player = local_player if local_player else player
+		for node in get_tree().get_nodes_in_group("player"):
+			if node is Player and node != target_player:
+				node.play_victory_animation()
+		if target_player and is_instance_valid(target_player):
+			await target_player.play_victory_animation()
+		if not is_inside_tree():
+			return
+
+		# Reproducir cinemática final Final.ogv (saltable con clic o tap)
+		if ResourceLoader.exists(EndingCinematicOverlay.FINAL_VIDEO_PATH):
+			var overlay := EndingCinematicOverlay.new()
+			add_child(overlay)
+			overlay.play_ending()
+			await overlay.cinematic_finished
+			if not is_inside_tree():
+				return
+
+		if active_hud:
+			active_hud.show_victory(true)
 		return
 
 	# Nivel intermedio: mensaje triunfal y desvanecimiento a negro

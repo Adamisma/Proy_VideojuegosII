@@ -1,0 +1,30 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/dart_trap.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/environment/stone_masonry_block.png" id="2_stone"]
+
+[node name="DartTrap" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="BlockVisual" type="Polygon2D" parent="."]
+texture_repeat = 2
+color = Color(0.70, 0.60, 0.50, 1)
+texture = ExtResource("2_stone")
+texture_scale = Vector2(5, 5)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CarvedMask" type="Polygon2D" parent="."]
+color = Color(0.86, 0.68, 0.24, 0.9)
+polygon = PackedVector2Array(-20, -10, -10, -14, -10, 14, -20, 10)
+
+[node name="BoreHole" type="Polygon2D" parent="."]
+color = Color(0.08, 0.06, 0.05, 1)
+polygon = PackedVector2Array(-21, -5, -13, -5, -13, 5, -21, 5)
+
+[node name="WarningGlow" type="Polygon2D" parent="."]
+visible = false
+color = Color(1, 0.35, 0.15, 0.9)
+polygon = PackedVector2Array(-26, -8, -16, -8, -16, 8, -26, 8)
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(-26, 0)

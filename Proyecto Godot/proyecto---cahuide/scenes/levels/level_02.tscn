@@ -25,6 +25,9 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/level_goal.tscn" id="23_pxyx3"]
 [ext_resource type="PackedScene" path="res://ui/ui_controller.tscn" id="24_i1ekr"]
 [ext_resource type="AudioStream" uid="uid://tamgrfsqh1ft" path="res://assets/sounds/ambiental/lvl2.mp3" id="25_bgm_lvl2"]
+[ext_resource type="PackedScene" path="res://scenes/environment/activation_seal.tscn" id="26_seal"]
+[ext_resource type="Texture2D" uid="uid://ndi7ccr6mx01" path="res://assets/environment/Puma.png" id="27_puma"]
+[ext_resource type="Texture2D" uid="uid://8ijufstaj2pj" path="res://assets/environment/Alpaca.png" id="28_alpaca"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(4400, 76)
@@ -107,9 +110,8 @@ sources/0 = SubResource("TileSetAtlasSource_inca")
 [node name="Level_02" type="Node2D" unique_id=15217208]
 script = ExtResource("1_ies7a")
 level_id = &"level_02"
-level_objective = "🌄 Misión: Defiende los Baluartes Superiores y asegura el Bastión Sagrado"
+level_objective = "🌄 Misión: Activa los Altares del Puma y la Alpaca y asegura el Bastión"
 next_level_path = "res://scenes/levels/level_03.tscn"
-is_final_level = false
 ambient_music = ExtResource("25_bgm_lvl2")
 ambient_volume_db = -15.0
 
@@ -486,9 +488,24 @@ position = Vector2(3689, 600)
 position = Vector2(1948, 254)
 checkpoint_id = &"cp_terraza"
 
+[node name="ActivationSeals" type="Node2D" parent="." unique_id=1831440505]
+
+[node name="ActivationSeal_Puma" parent="ActivationSeals" unique_id=352537163 instance=ExtResource("26_seal")]
+position = Vector2(2010, 527)
+seal_id = &"seal_lvl2_puma"
+seal_display_name = "Altar del Puma"
+seal_texture = ExtResource("27_puma")
+
+[node name="ActivationSeal_Alpaca" parent="ActivationSeals" unique_id=1146593215 instance=ExtResource("26_seal")]
+position = Vector2(3591, 608)
+seal_id = &"seal_lvl2_alpaca"
+seal_display_name = "Altar de la Alpaca"
+seal_texture = ExtResource("28_alpaca")
+
 [node name="LevelGoal" parent="." unique_id=1405506591 instance=ExtResource("23_pxyx3")]
 position = Vector2(4069, 344)
 scale = Vector2(0.6, 0.6)
+required_seals = 2
 
 [node name="UIController" parent="." unique_id=1579635593 instance=ExtResource("24_i1ekr")]
 visible = false
