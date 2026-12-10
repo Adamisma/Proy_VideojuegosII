@@ -5,6 +5,10 @@ extends Node
 ## ====================================================================
 ## Mantiene el progreso activo durante la partida en curso.
 
+const GAME_VERSION: String = "1.0.0-rc1"
+const PROTOCOL_VERSION: int = 1
+const SAVE_VERSION: int = 2
+
 var current_level_id: StringName = &"level_01"
 var active_checkpoint_id: StringName = &""
 var score: int = 0
@@ -13,6 +17,10 @@ var collected_relics: Array[StringName] = []
 
 func _ready() -> void:
 	_configure_mobile_inputs()
+	print_release_info()
+
+func print_release_info() -> void:
+	print("Game ", GAME_VERSION, " protocol=", PROTOCOL_VERSION, " save=", SAVE_VERSION)
 
 func _configure_mobile_inputs() -> void:
 	# En móvil, desacoplar los clics emulados de mouse de las acciones 'attack' y 'shoot'

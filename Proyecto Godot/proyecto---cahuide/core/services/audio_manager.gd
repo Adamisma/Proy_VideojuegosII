@@ -31,6 +31,22 @@ func _ready() -> void:
 	_preload_sfx_library()
 
 
+func _exit_tree() -> void:
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+	_music_tween = null
+	for mp in [_music_player_a, _music_player_b]:
+		if is_instance_valid(mp):
+			mp.stop()
+			mp.stream = null
+	_active_music_player = null
+	for sp in _sfx_pool:
+		if is_instance_valid(sp):
+			sp.stop()
+			sp.stream = null
+	_sfx_cache.clear()
+
+
 func _preload_sfx_library() -> void:
 	for sfx_name in SFXLibrary.SFX_NAMES:
 		var stream := SFXLibrary.load_or_generate(sfx_name)

@@ -12,7 +12,9 @@ signal load_finished(success: bool)
 
 const SAVE_PATH: String = "user://cahuide_save.json"
 const BACKUP_PATH: String = "user://cahuide_save_backup.json"
-const CURRENT_VERSION: int = 1
+const CURRENT_VERSION: int = 2
+
+var last_loaded_migrated: bool = false
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
@@ -77,6 +79,7 @@ func _load_from_backup() -> bool:
 func _build_save_data() -> Dictionary:
 	return {
 		"save_version": CURRENT_VERSION,
+		"game_version": GameState.GAME_VERSION if GameState else "1.0.0-rc1",
 		"timestamp": Time.get_datetime_string_from_system(),
 		"level_id": String(GameState.current_level_id),
 		"checkpoint_id": String(GameState.active_checkpoint_id),
@@ -85,15 +88,27 @@ func _build_save_data() -> Dictionary:
 		"collected_relics": GameState.collected_relics.map(func(id: StringName): return String(id))
 	}
 
+func _migrate_save_data(data: Dictionary) -> Dictionary:
+	var migrated := data.duplicate(true)
+	var file_version := int(migrated.get("save_version", 1))
+	last_loaded_migrated = false
+	if file_version < CURRENT_VERSION:
+		if file_version <= 1:
+			migrated["game_version"] = GameState.GAME_VERSION if GameState else "1.0.0-rc1"
+			migrated["save_version"] = 2
+		last_loaded_migrated = true
+	return migrated
+
 func _apply_save_data(data: Dictionary) -> bool:
-	var level_id := StringName(data.get("level_id", "level_01"))
+	var migrated := _migrate_save_data(data)
+	var level_id := StringName(migrated.get("level_id", "level_01"))
 	GameState.current_level_id = level_id
-	GameState.active_checkpoint_id = StringName(data.get("checkpoint_id", ""))
-	GameState.score = maxi(int(data.get("score", 0)), 0)
-	GameState.enemies_killed = maxi(int(data.get("enemies_killed", 0)), 0)
+	GameState.active_checkpoint_id = StringName(migrated.get("checkpoint_id", ""))
+	GameState.score = maxi(int(migrated.get("score", 0)), 0)
+	GameState.enemies_killed = maxi(int(migrated.get("enemies_killed", 0)), 0)
 
 	GameState.collected_relics.clear()
-	var raw_relics = data.get("collected_relics", [])
+	var raw_relics = migrated.get("collected_relics", [])
 	if typeof(raw_relics) == TYPE_ARRAY:
 		for r in raw_relics:
 			var s_r := StringName(str(r))

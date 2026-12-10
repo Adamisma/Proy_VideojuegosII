@@ -12,12 +12,14 @@ extends Node2D
 
 var _theme_name: String = "day"
 var _time: float = 0.0
+var _is_mobile: bool = false
 var _swaying_props: Array[Dictionary] = []
 var _torch_glows: Array[Dictionary] = []
 
 
 func setup(level_node: Node2D, theme_name: String = "day") -> void:
 	_theme_name = theme_name
+	_is_mobile = OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")
 	if _theme_name != "interior":
 		_setup_parallax_birds(level_node)
 	_setup_breeze_particles(level_node)
@@ -66,7 +68,7 @@ func _setup_breeze_particles(level_node: Node2D) -> void:
 	var motes := CPUParticles2D.new()
 	motes.name = "SolarMotes"
 	motes.position = Vector2(700.0, 320.0)
-	motes.amount = 22
+	motes.amount = 10 if _is_mobile else 22
 	motes.lifetime = 6.0
 	motes.preprocess = 3.0
 	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -100,7 +102,7 @@ func _setup_breeze_particles(level_node: Node2D) -> void:
 	var leaves := CPUParticles2D.new()
 	leaves.name = "WindLeaves"
 	leaves.position = Vector2(700.0, 260.0 if _theme_name == "interior" else 180.0)
-	leaves.amount = 12 if _theme_name == "interior" else 10
+	leaves.amount = 6 if _is_mobile else (12 if _theme_name == "interior" else 10)
 	leaves.lifetime = 6.5 if _theme_name == "interior" else 7.5
 	leaves.preprocess = 4.0
 	leaves.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -181,8 +183,9 @@ func _attach_torch_flame(torch: Sprite2D, glow_tex: Texture2D) -> void:
 		"phase": torch.position.x * 0.07,
 	})
 
-	# En niveles interiores, añadir luz real PointLight2D cálida parpadeante
-	if _theme_name == "interior" and torch.get_node_or_null("TorchPointLight") == null:
+	# En niveles interiores (escritorio), añadir luz real PointLight2D cálida parpadeante
+	# En móvil se omite PointLight2D decorativo por antorcha para preservar 60 FPS (conservando TorchGlow y luces de gameplay)
+	if _theme_name == "interior" and not _is_mobile and torch.get_node_or_null("TorchPointLight") == null:
 		var light := PointLight2D.new()
 		light.name = "TorchPointLight"
 		light.position = Vector2(0.0, flame_y)
@@ -200,7 +203,7 @@ func _attach_torch_flame(torch: Sprite2D, glow_tex: Texture2D) -> void:
 	var flame := CPUParticles2D.new()
 	flame.name = "TorchFlameFX"
 	flame.position = Vector2(0.0, flame_y)
-	flame.amount = 14
+	flame.amount = 6 if _is_mobile else 14
 	flame.lifetime = 0.55
 	flame.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	flame.emission_sphere_radius = 8.0

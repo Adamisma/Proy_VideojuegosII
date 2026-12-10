@@ -11,6 +11,7 @@ extends Node
 const DEFAULT_PORT: int = 7777
 const MAX_PLAYERS: int = 2
 const CONNECTION_TIMEOUT_SEC: float = 8.0
+const PROTOCOL_VERSION: int = 1
 
 const CHARACTERS: Dictionary = {
 	"cahuide": {
@@ -423,8 +424,8 @@ func _on_connected_to_server() -> void:
 
 	connection_status_changed.emit("¡Conectado al Host (%s:%d)!" % [_pending_ip, current_port], false)
 	connection_succeeded.emit()
-	# Registrarse en el Host
-	_rpc_register_player.rpc_id(1, local_player_name, "chasqui")
+	# Registrarse en el Host enviando la versión de protocolo (Lab 17 Sec. 23)
+	_rpc_register_player.rpc_id(1, local_player_name, "chasqui", PROTOCOL_VERSION)
 
 
 func _on_connection_failed() -> void:
@@ -533,12 +534,25 @@ func _apply_ready_change(peer_id: int, is_ready: bool) -> void:
 	_rpc_sync_lobby.rpc(players, game_options)
 
 
+func is_protocol_compatible(client_protocol: int) -> bool:
+	return client_protocol == PROTOCOL_VERSION
+
+
 @rpc("any_peer", "reliable")
-func _rpc_register_player(player_name: String, character_id: String) -> void:
+func _rpc_register_player(player_name: String, character_id: String, client_protocol: int = PROTOCOL_VERSION) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender_id := multiplayer.get_remote_sender_id()
 	if sender_id == 0:
+		return
+
+	if not is_protocol_compatible(client_protocol):
+		push_warning("NetworkManager: Peer %d rechazado por protocolo incompatible (%d != %d)." % [
+			sender_id, client_protocol, PROTOCOL_VERSION
+		])
+		_rpc_protocol_mismatch.rpc_id(sender_id, PROTOCOL_VERSION)
+		if multiplayer.multiplayer_peer != null:
+			multiplayer.multiplayer_peer.disconnect_peer(sender_id)
 		return
 
 	var clean_name := player_name.strip_edges()
@@ -554,6 +568,16 @@ func _rpc_register_player(player_name: String, character_id: String) -> void:
 	}
 	connection_status_changed.emit("%s se unió a la sala. ¡Elijan personaje y marquen Listo!" % clean_name, false)
 	_rpc_sync_lobby.rpc(players, game_options)
+
+
+@rpc("authority", "reliable")
+func _rpc_protocol_mismatch(server_protocol: int) -> void:
+	var msg := "Versión incompatible: tu protocolo (%d) no coincide con el del Host (%d). Actualiza el juego." % [
+		PROTOCOL_VERSION, server_protocol
+	]
+	disconnect_session(false)
+	connection_status_changed.emit(msg, true)
+	connection_failed_with_reason.emit(msg)
 
 
 @rpc("any_peer", "reliable")
